@@ -1,2 +1,2 @@
-# GlobeSystem
-Current: procedural latitude/longitude lines, marker at approximate city center (-23.50,-47.46), automatic rotation, OrbitControls, locate/reset, pause, capped DPR, intersection observer, SVG fallback. Pending: Natural Earth verified coastlines, geographic marker label and visibility, drag pauses auto-spin, keyboard controls, context loss and reduced-motion tests. Targets: 60 FPS desktop, 30+ mobile; measure before claiming. No private address.
+# GlobeSystem — Design lock
+Approved 2026-12-09: preserve existing minimal wireframe, meridians, parallels, technical grid, blue palette, Sorocaba marker and label, locate and rotation controls, framing and proportions. No coastline data, textures, particles, orbit rings or glow. Only functional, accessibility and performance changes; visual regression checks must preserve the approved appearance. City coordinates only. Targets: 60 FPS desktop, 30+ mobile; measure before claiming.
