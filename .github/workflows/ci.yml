@@ -8,8 +8,24 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install
+      - run: npm ci
       - run: npm run typecheck
       - run: npm run build
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm test
+      - name: Cross-browser smoke tests
+        run: npx playwright test --browser=firefox tests/portfolio.spec.ts tests/accessibility.spec.ts
+      - name: WebKit smoke tests
+        run: npx playwright test --browser=webkit tests/portfolio.spec.ts tests/accessibility.spec.ts
+      - name: Dependency audit
+        run: npm audit --audit-level=high
+        continue-on-error: true
+      - name: Upload Playwright evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-evidence
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
