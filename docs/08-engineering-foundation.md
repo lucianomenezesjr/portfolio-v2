@@ -26,7 +26,7 @@ The approved System Interface composition was preserved. This iteration refines 
 
 ## Visual and content decisions
 
-- GlobeSystem now uses `world-atlas` 110m country geometry (Natural Earth-derived data) through `topojson-client`, with separate front/back line treatment, depth occlusion, real Sorocaba coordinates (`23.5015° S / 47.4526° W`), a restrained pulse, label, smooth locate/reset controls, reduced-motion behavior, visibility pausing and a non-WebGL SVG fallback.
+- GlobeSystem keeps the approved restrained procedural wireframe appearance, with real Sorocaba coordinates (`23.5015° S / 47.4526° W`), a restrained pulse, label, smooth locate/reset controls, reduced-motion behavior, visibility pausing and a non-WebGL SVG fallback. Geographic data remains available for a future cartographic mode, but is intentionally not rendered in the approved visual mode.
 - `MediaPreview` is the media boundary for images, video and pending sources. Empty media remains explicitly marked as pending; no screenshots, metrics or outcomes were invented. AI Fraud Detection is featured, with UniSENAI and FieldOps as secondary work.
 - Case-study routes are prepared for source-verified architecture, contribution and results. Experience content keeps the verified prototype material and explicitly marks the missing professional details as a content gap.
 - The hero keeps the monumental editorial type and gains a secondary `REQUEST CV` / `SOLICITAR CV` action that routes to contact because no verified CV file was provided.
