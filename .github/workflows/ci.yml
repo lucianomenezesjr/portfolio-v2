@@ -11,8 +11,12 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run build
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm test
+      - name: Cross-browser smoke tests
+        run: npx playwright test --browser=firefox tests/portfolio.spec.ts tests/accessibility.spec.ts
+      - name: WebKit smoke tests
+        run: npx playwright test --browser=webkit tests/portfolio.spec.ts tests/accessibility.spec.ts
       - name: Dependency audit
         run: npm audit --audit-level=high
         continue-on-error: true
