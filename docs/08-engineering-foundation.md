@@ -31,3 +31,9 @@ Screenshots are generated in `test-results/` by the suite and are ignored from c
 - Project case studies intentionally contain no invented metrics or unverified outcomes.
 - Full automated accessibility scanning with an external axe dependency was not added; current coverage checks semantic headings, navigation, labels, focus, keyboard controls, contrast tokens, and responsive overflow.
 - The original theme implementation uses `dark` and `light` tokens; the evidence names them Electric Blue and Blueprint to match the approved design direction.
+
+## Prototype comparison
+
+The supplied `reference/portfolio-prototipo.html` is now versioned in the repository. A same-viewport render comparison at 1440px confirmed that the prototype and app use the same computed typography: `system-ui, sans-serif`, 15px body text, and a 73.44px/700 H1. The interface labels use the same monospace stack: `ui-monospace, SFMono-Regular, Consolas, monospace`.
+
+The implementation was aligned with the supplied reference where the scaffold had drifted: project SVG diagrams, experience and lab rows, the outlined language control, `● SYS/001`, and keyboard labeling/control for the globe. No external font was introduced because the prototype does not load or embed one.
