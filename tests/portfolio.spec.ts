@@ -1,0 +1,4 @@
+import {test,expect} from '@playwright/test';
+test('locale and case study',async({page})=>{await page.goto('/pt');await expect(page.locator('h1')).toContainText('Inteligência');await page.getByRole('link',{name:'EN',exact:true}).click();await expect(page.locator('h1')).toContainText('Intelligence');await page.getByRole('link',{name:/AI Fraud Detection/}).click();await expect(page.locator('h1')).toHaveText('AI Fraud Detection')});
+test('theme persists',async({page})=>{await page.goto('/pt');await page.getByRole('button',{name:'Alternar tema'}).click();const theme=await page.locator('html').getAttribute('data-theme');await page.reload();await expect(page.locator('html')).toHaveAttribute('data-theme',theme!)});
+test('mobile no horizontal overflow',async({page})=>{await page.setViewportSize({width:390,height:844});await page.goto('/pt');expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)});

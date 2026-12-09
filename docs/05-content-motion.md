@@ -1,0 +1,2 @@
+# Content and motion
+For each project verify repository, problem, role, architecture, tradeoffs, challenges and outcomes. AI Fraud Detection, UniSENAI, FieldOps selected; Gepeto experimental. Never invent metrics. Capture actual interfaces with Playwright, redact secrets and private records, prepare storyboard, render via Remotion, export 16:9 web and 4:5 social. Include poster, captions and user playback controls. No fake production status.
