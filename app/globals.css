@@ -5,3 +5,6 @@
 @media(max-width:1000px){.projects{grid-template-columns:minmax(0,1fr) minmax(210px,.72fr)}}
 @media(max-width:650px){.projects{display:flex;flex-direction:column}.project-lead .media-slot,.media-slot{min-height:160px}.info-section{min-height:0}}
 @media(prefers-reduced-motion:reduce){.project{transition:none}.project:hover{transform:none}}
+.case-study{max-width:1100px}.case-study header{margin-bottom:20px}.case-hero h1{font-size:clamp(42px,7vw,88px);letter-spacing:-.06em;margin:18px 0}.case-hero>p:not(.eyebrow){max-width:620px;color:var(--muted);font-size:18px}.case-status{color:var(--blue);margin-top:24px}.case-media .media-preview{width:100%;min-height:260px}.case-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}.case-grid article{border-top:1px solid var(--line);padding-top:16px}.case-grid h2{font-size:clamp(24px,3vw,38px)}.case-grid p:not(.eyebrow){color:var(--muted);max-width:460px}@media(max-width:650px){.case-grid{grid-template-columns:1fr}}
+.active span{opacity:1}
+@media(max-width:650px){nav{gap:0;justify-content:space-between}nav a{padding:8px 3px;font-size:10px;gap:0}}
