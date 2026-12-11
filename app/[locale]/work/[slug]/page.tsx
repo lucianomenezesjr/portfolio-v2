@@ -1,4 +1,33 @@
-import {notFound} from 'next/navigation';
-import Link from 'next/link';
-import {projects} from '../../../../content/projects';
-export default async function Page({params}:{params:Promise<{locale:string;slug:string}>}){const {locale,slug}=await params; if(locale!=='pt'&&locale!=='en')notFound();const p=projects.find(p=>p.slug===slug);if(!p)notFound();return <main className="shell"><header><Link className="brand" href={`/${locale}`}>LM_</Link><Link href={`/${locale==='pt'?'en':'pt'}/work/${slug}`}>{locale==='pt'?'EN':'PT'}</Link></header><section className="section"><p className="eyebrow">CASE STUDY / {p.type}</p><h1>{p.title}</h1><p>{p[locale]}</p><p>{locale==='pt'?'Estudo de caso em preparação. Arquitetura, contribuição individual e resultados serão publicados após validação das fontes.':'Case study in preparation. Architecture, individual contributions and results will be published after source verification.'}</p><Link className="primary" href={`/${locale}#work`}>← {locale==='pt'?'Projetos':'Work'}</Link></section></main>}
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { projectBySlug } from "../../../../content/projects-data";
+import ProjectCaseStudy from "../../../../components/projects/ProjectCaseStudy";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string; slug: string }>;
+}): Promise<Metadata> {
+  const { locale, slug } = await params;
+  const project = projectBySlug(slug);
+  if (!project) return {};
+  const language = locale === "en" ? "en" : "pt";
+  return {
+    title: project.seo?.title[language] ?? project.title[language],
+    description:
+      project.seo?.description[language] ?? project.summary[language],
+  };
+}
+
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ locale: string; slug: string }>;
+}) {
+  const { locale, slug } = await params;
+  if (locale !== "pt" && locale !== "en") notFound();
+  const project = projectBySlug(slug);
+  if (!project) notFound();
+  const next = project.next ? projectBySlug(project.next) : undefined;
+  return <ProjectCaseStudy project={project} locale={locale} next={next} />;
+}

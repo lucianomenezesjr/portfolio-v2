@@ -1,0 +1,1939 @@
+import type { Project, UseCase } from "../lib/projects/types";
+
+const l = (pt: string, en: string) => ({ pt, en });
+
+export const projects: Project[] = [
+  {
+    slug: "ai-fraud-detection",
+    id: "CASE / 001",
+    title: l("AI Fraud Detection", "AI Fraud Detection"),
+    category: l(
+      "Antifraude · dados · investigação",
+      "Fraud prevention · data · investigation",
+    ),
+    summary: l(
+      "MVP local para detectar e investigar padrões de Card Testing e Pix Smurfing.",
+      "Local MVP for detecting and investigating Card Testing and Pix Smurfing patterns.",
+    ),
+    value: l(
+      "Transforma sinais persistidos em incidentes explicáveis, evidências e caminhos de relacionamento.",
+      "Turns persisted signals into explainable incidents, evidence and relationship paths.",
+    ),
+    role: l(
+      "Histórico documenta implementação, testes, bootstrap local e documentação do MVP.",
+      "History documents implementation, tests, local bootstrap and MVP documentation.",
+    ),
+    cover: "fraud",
+    technologies: [
+      {
+        label: "FastAPI",
+        group: l("Backend", "Backend"),
+        note: l(
+          "API HTTP e contratos operacionais.",
+          "HTTP API and operational contracts.",
+        ),
+      },
+      {
+        label: "PostgreSQL",
+        group: l("Dados", "Data"),
+        note: l(
+          "Persistência operacional local.",
+          "Local operational persistence.",
+        ),
+      },
+      {
+        label: "React + Vite",
+        group: l("Frontend", "Frontend"),
+        note: l(
+          "Monitor, evidências e Graph Explorer.",
+          "Monitor, evidence and Graph Explorer.",
+        ),
+      },
+      {
+        label: "NetworkX",
+        group: l("Análise", "Analysis"),
+        note: l(
+          "Análise de relações e anéis no código verificado.",
+          "Relationship and ring analysis in verified code.",
+        ),
+      },
+    ],
+    sources: [
+      {
+        id: "case-readme",
+        label: "CASE README",
+        path: "/home/lucianojr/pi-c1/README.md",
+        kind: "readme",
+      },
+      {
+        id: "case-api",
+        label: "API README",
+        path: "/home/lucianojr/pi-c1/api/README.md",
+        kind: "readme",
+      },
+      {
+        id: "case-graph",
+        label: "Graph analysis",
+        path: "/home/lucianojr/pi-c1/src/graph/ring_detection.py",
+        kind: "source",
+      },
+      {
+        id: "case-compose",
+        label: "Local Compose",
+        path: "/home/lucianojr/pi-c1/docker-compose.yml",
+        kind: "config",
+      },
+    ],
+    architecture: {
+      context: {
+        nodes: [
+          {
+            id: "case-operator",
+            label: l("Operador forense", "Forensic operator"),
+            type: l("Ator", "Actor"),
+            responsibility: l(
+              "Consulta incidentes e investiga evidências.",
+              "Queries incidents and investigates evidence.",
+            ),
+            references: ["case-readme"],
+            level: "context",
+            position: { x: 40, y: 140 },
+          },
+          {
+            id: "case-system",
+            label: l("CASE Antifraude", "CASE Antifraud"),
+            type: l("Sistema principal", "Main system"),
+            responsibility: l(
+              "Coordena detecção, persistência e investigação local.",
+              "Coordinates local detection, persistence and investigation.",
+            ),
+            references: ["case-readme"],
+            level: "context",
+            position: { x: 330, y: 140 },
+          },
+          {
+            id: "case-db-external",
+            label: l("Fontes externas futuras", "Future external sources"),
+            type: l(
+              "Integração não executada localmente",
+              "Integration not run locally",
+            ),
+            responsibility: l(
+              "BigQuery e Property Graph aparecem como referência futura, não como runtime atual.",
+              "BigQuery and Property Graph are documented as future references, not current runtime.",
+            ),
+            references: ["case-readme"],
+            level: "context",
+            position: { x: 680, y: 140 },
+          },
+        ],
+        edges: [
+          {
+            id: "case-e1",
+            source: "case-operator",
+            target: "case-system",
+            label: l("consulta", "query"),
+            references: ["case-readme"],
+          },
+          {
+            id: "case-e2",
+            source: "case-system",
+            target: "case-db-external",
+            label: l("futuro", "future"),
+            references: ["case-readme"],
+          },
+        ],
+      },
+      containers: {
+        nodes: [
+          {
+            id: "case-frontend",
+            label: l("Interface CASE", "CASE interface"),
+            type: l("Aplicação web", "Web application"),
+            technology: "React + Vite / Nginx",
+            responsibility: l(
+              "Login, monitor, filtros, evidências e Graph Explorer.",
+              "Login, monitor, filters, evidence and Graph Explorer.",
+            ),
+            references: ["case-readme", "case-api"],
+            level: "containers",
+            position: { x: 30, y: 100 },
+          },
+          {
+            id: "case-api-container",
+            label: l("API operacional", "Operational API"),
+            type: l("API", "API"),
+            technology: "FastAPI",
+            responsibility: l(
+              "Expõe incidentes, evidências, execuções e caminhos de grafo.",
+              "Exposes incidents, evidence, executions and graph paths.",
+            ),
+            references: ["case-api"],
+            level: "containers",
+            position: { x: 360, y: 100 },
+          },
+          {
+            id: "case-postgres",
+            label: l("Banco operacional", "Operational database"),
+            type: l("Persistência", "Persistence"),
+            technology: "PostgreSQL",
+            responsibility: l(
+              "Persiste dados operacionais; dados sintéticos ficam identificados por cenário.",
+              "Persists operational data; synthetic data stays identified by scenario.",
+            ),
+            references: ["case-readme", "case-compose"],
+            level: "containers",
+            position: { x: 700, y: 100 },
+          },
+          {
+            id: "case-worker",
+            label: l("Execuções", "Executions"),
+            type: l("Processo assíncrono", "Async process"),
+            technology: "FastAPI worker",
+            responsibility: l(
+              "Executa detecções persistidas com quality gate bloqueante.",
+              "Runs persisted detections with a blocking quality gate.",
+            ),
+            references: ["case-readme"],
+            level: "containers",
+            position: { x: 360, y: 280 },
+          },
+        ],
+        edges: [
+          {
+            id: "case-c1",
+            source: "case-frontend",
+            target: "case-api-container",
+            label: l("REST + Bearer", "REST + Bearer"),
+            references: ["case-api"],
+          },
+          {
+            id: "case-c2",
+            source: "case-api-container",
+            target: "case-postgres",
+            label: l("persistência", "persistence"),
+            references: ["case-readme"],
+          },
+          {
+            id: "case-c3",
+            source: "case-api-container",
+            target: "case-worker",
+            label: l("execução", "execution"),
+            references: ["case-readme"],
+          },
+          {
+            id: "case-c4",
+            source: "case-worker",
+            target: "case-postgres",
+            label: l("resultados", "results"),
+            references: ["case-readme"],
+          },
+        ],
+      },
+      components: {
+        nodes: [
+          {
+            id: "case-rf01",
+            label: l("RF01 · Card Testing", "RF01 · Card Testing"),
+            type: l("Regra determinística", "Deterministic rule"),
+            technology: "Detection module",
+            responsibility: l(
+              "Detecta o cenário RF01 conforme regras implementadas.",
+              "Detects RF01 according to implemented rules.",
+            ),
+            references: ["case-readme"],
+            level: "components",
+            position: { x: 40, y: 100 },
+          },
+          {
+            id: "case-rf03",
+            label: l("RF03 · Pix Smurfing", "RF03 · Pix Smurfing"),
+            type: l("Regra determinística", "Deterministic rule"),
+            technology: "Detection module",
+            responsibility: l(
+              "Detecta o cenário RF03 conforme regras implementadas.",
+              "Detects RF03 according to implemented rules.",
+            ),
+            references: ["case-readme"],
+            level: "components",
+            position: { x: 40, y: 280 },
+          },
+          {
+            id: "case-evidence",
+            label: l("Evidence repository", "Evidence repository"),
+            type: l("Componente de domínio", "Domain component"),
+            responsibility: l(
+              "Relaciona incidentes e evidências para revisão.",
+              "Relates incidents and evidence for review.",
+            ),
+            references: ["case-api"],
+            level: "components",
+            position: { x: 390, y: 100 },
+          },
+          {
+            id: "case-graph",
+            label: l("Graph paths", "Graph paths"),
+            type: l("Consulta de relações", "Relationship query"),
+            technology: "NetworkX / graph modules",
+            responsibility: l(
+              "Explora caminhos de 1 a 3 saltos e relações entre entidades.",
+              "Explores 1–3 hop paths and relationships between entities.",
+            ),
+            references: ["case-api", "case-graph"],
+            level: "components",
+            position: { x: 390, y: 280 },
+          },
+          {
+            id: "case-analysis",
+            label: l("Gemini analysis", "Gemini analysis"),
+            type: l("Integração opcional", "Optional integration"),
+            responsibility: l(
+              "Documentada como dependente de configuração explícita; não é fallback do runtime.",
+              "Documented as requiring explicit configuration; it is not a runtime fallback.",
+            ),
+            references: ["case-api"],
+            level: "components",
+            position: { x: 740, y: 190 },
+          },
+        ],
+        edges: [
+          {
+            id: "case-k1",
+            source: "case-rf01",
+            target: "case-evidence",
+            references: ["case-readme"],
+          },
+          {
+            id: "case-k2",
+            source: "case-rf03",
+            target: "case-evidence",
+            references: ["case-readme"],
+          },
+          {
+            id: "case-k3",
+            source: "case-evidence",
+            target: "case-graph",
+            references: ["case-api"],
+          },
+          {
+            id: "case-k4",
+            source: "case-evidence",
+            target: "case-analysis",
+            references: ["case-api"],
+          },
+        ],
+      },
+    },
+    useCases: [
+      {
+        id: "CASE-UC01",
+        title: l("Investigar um incidente", "Investigate an incident"),
+        objective: l(
+          "Sair de um sinal detectado para evidências e relações explicáveis.",
+          "Move from a detected signal to explainable evidence and relationships.",
+        ),
+        actor: l("Operador forense", "Forensic operator"),
+        preconditions: [
+          l(
+            "API e PostgreSQL locais estão disponíveis.",
+            "Local API and PostgreSQL are available.",
+          ),
+          l("Existe um incidente persistido.", "A persisted incident exists."),
+        ],
+        trigger: l(
+          "O operador abre um incidente no monitor.",
+          "The operator opens an incident in the monitor.",
+        ),
+        outcome: l(
+          "O incidente é revisado e seus caminhos relacionados são consultáveis.",
+          "The incident is reviewed and related paths can be queried.",
+        ),
+        references: ["case-api", "case-readme"],
+        steps: [
+          {
+            id: "case-step-1",
+            label: l("Selecionar incidente", "Select incident"),
+            description: l(
+              "A interface consulta incidentes retornados pela fonte operacional local.",
+              "The interface queries incidents returned by the local operational source.",
+            ),
+            components: ["case-frontend", "case-api-container"],
+            kind: "input",
+          },
+          {
+            id: "case-step-2",
+            label: l("Carregar evidências", "Load evidence"),
+            description: l(
+              "A API recupera evidências persistidas para o incidente selecionado.",
+              "The API retrieves persisted evidence for the selected incident.",
+            ),
+            components: [
+              "case-api-container",
+              "case-postgres",
+              "case-evidence",
+            ],
+            kind: "process",
+          },
+          {
+            id: "case-step-3",
+            label: l("Explorar relações", "Explore relationships"),
+            description: l(
+              "O operador solicita caminhos de 1 a 3 saltos por entidades relacionadas.",
+              "The operator requests 1–3 hop paths through related entities.",
+            ),
+            components: ["case-graph", "case-postgres"],
+            kind: "process",
+          },
+          {
+            id: "case-step-4",
+            label: l("Formar um caso rastreável", "Form a traceable case"),
+            description: l(
+              "A combinação de regra, evidência e grafo cria uma trilha de investigação; não é uma métrica de produção.",
+              "Rule, evidence and graph create an investigation trail; this is not a production metric.",
+            ),
+            components: ["case-evidence", "case-graph"],
+            kind: "output",
+          },
+        ],
+      },
+    ],
+    decisions: [
+      {
+        title: l(
+          "PostgreSQL como runtime operacional local",
+          "PostgreSQL as the local operational runtime",
+        ),
+        context: l(
+          "O README diferencia execução local de integrações futuras.",
+          "The README distinguishes local execution from future integrations.",
+        ),
+        decision: l(
+          "Usar PostgreSQL local no fluxo demonstrável e manter BigQuery/Property Graph como evolução.",
+          "Use local PostgreSQL for the demonstrable flow and keep BigQuery/Property Graph as future evolution.",
+        ),
+        tradeoff: l(
+          "A demonstração é executável e rastreável, mas não representa uma implantação de produção.",
+          "The demo is executable and traceable, but does not represent a production deployment.",
+        ),
+        status: "verified",
+        references: ["case-readme", "case-compose"],
+      },
+      {
+        title: l(
+          "Regras e IA não são misturadas",
+          "Rules and AI are not conflated",
+        ),
+        context: l(
+          "RF01/RF03 estão descritas como detecções implementadas; Gemini requer configuração explícita.",
+          "RF01/RF03 are described as implemented detections; Gemini requires explicit configuration.",
+        ),
+        decision: l(
+          "Apresentar as regras determinísticas separadamente da integração Gemini opcional.",
+          "Present deterministic rules separately from the optional Gemini integration.",
+        ),
+        tradeoff: l(
+          "A separação deixa explícito o que pertence ao runtime e o que depende de configuração.",
+          "The separation makes clear what belongs to the runtime and what depends on configuration.",
+        ),
+        status: "verified",
+        references: ["case-readme", "case-api"],
+      },
+    ],
+    sections: [
+      {
+        id: "context",
+        title: l("Contexto e problema", "Context & problem"),
+        body: l(
+          "Fraudes como Card Testing e Pix Smurfing exigem conectar sinais que aparecem em entidades e transações diferentes. Este projeto organiza a investigação em torno de incidentes, evidências e relações.",
+          "Fraud patterns such as Card Testing and Pix Smurfing require connecting signals that appear across different entities and transactions. This project organizes investigation around incidents, evidence and relationships.",
+        ),
+        references: ["case-readme"],
+      },
+      {
+        id: "contribution",
+        title: l("Minha contribuição", "My contribution"),
+        body: l(
+          "O histórico registra participação em implementação, testes, bootstrap local e documentação do MVP, em um contexto de desenvolvimento coletivo.",
+          "The history records participation in implementation, tests, local bootstrap and MVP documentation within a collective development context.",
+        ),
+        references: ["case-readme"],
+      },
+      {
+        id: "results",
+        title: l("Resultados verificáveis", "Verifiable results"),
+        body: l(
+          "O runtime local documenta incidentes, evidências, execuções e exploração de grafos. Não há evidência suficiente para afirmar volume, precisão ou impacto em produção.",
+          "The local runtime documents incidents, evidence, executions and graph exploration. There is not enough evidence to claim volume, precision or production impact.",
+        ),
+        references: ["case-readme", "case-api"],
+      },
+    ],
+    next: "unisenai",
+  },
+  {
+    slug: "unisenai",
+    id: "PLATFORM / 002",
+    title: l("UniSENAI Digital Platform", "UniSENAI Digital Platform"),
+    category: l(
+      "Produto institucional · colaboração",
+      "Institutional product · collaboration",
+    ),
+    summary: l(
+      "Plataforma integrada para Projetos Integradores, Extensão Universitária, identidade e portal público.",
+      "Integrated platform for Integrative Projects, university extension, identity and a public portal.",
+    ),
+    value: l(
+      "Conecta fluxos acadêmicos, extensão e divulgação pública em uma arquitetura modular.",
+      "Connects academic, extension and public discovery flows through a modular architecture.",
+    ),
+    role: l(
+      "Lead Product Owner / PO Coach — conforme o repositório de governança; a execução é coletiva.",
+      "Lead Product Owner / PO Coach — according to the governance repository; delivery is collective.",
+    ),
+    cover: "platform",
+    technologies: [
+      {
+        label: "Java 21 + Spring Boot 3.5.6",
+        group: l("Backend", "Backend"),
+        note: l(
+          "Monólito modular e contratos de domínio.",
+          "Modular monolith and domain contracts.",
+        ),
+      },
+      {
+        label: "Next.js 16.4.6 + TypeScript 5.9.3",
+        group: l("Frontend", "Frontend"),
+        note: l(
+          "Runtime SSR e features do produto.",
+          "SSR runtime and product features.",
+        ),
+      },
+      {
+        label: "PostgreSQL 16",
+        group: l("Dados", "Data"),
+        note: l(
+          "Schemas de domínio e migrations incrementais.",
+          "Domain schemas and incremental migrations.",
+        ),
+      },
+      {
+        label: "AWS + Terraform",
+        group: l("Infraestrutura", "Infrastructure"),
+        note: l(
+          "Arquitetura declarada na governança.",
+          "Architecture declared in governance.",
+        ),
+      },
+    ],
+    sources: [
+      {
+        id: "uni-governance",
+        label: "Governance README",
+        path: "/home/lucianojr/Documents/plataforma-digital/plataforma-governance/README.md",
+        kind: "readme",
+      },
+      {
+        id: "uni-backend",
+        label: "Backend README",
+        path: "/home/lucianojr/Documents/plataforma-digital/plataforma-backend/README.md",
+        kind: "readme",
+      },
+      {
+        id: "uni-frontend",
+        label: "Frontend README",
+        path: "/home/lucianojr/Documents/plataforma-digital/plataforma-frontend/README.md",
+        kind: "readme",
+      },
+      {
+        id: "uni-db",
+        label: "Database README",
+        path: "/home/lucianojr/Documents/plataforma-digital/plataforma-database/README.md",
+        kind: "readme",
+      },
+    ],
+    architecture: {
+      context: {
+        nodes: [
+          {
+            id: "uni-community",
+            label: l("Comunidade", "Community"),
+            type: l("Ator", "Actor"),
+            responsibility: l(
+              "Acessa catálogo público e impacto.",
+              "Accesses the public catalog and impact.",
+            ),
+            references: ["uni-governance"],
+            level: "context",
+            position: { x: 30, y: 140 },
+          },
+          {
+            id: "uni-platform",
+            label: l("Plataforma Digital", "Digital Platform"),
+            type: l("Sistema principal", "Main system"),
+            responsibility: l(
+              "Integra identidade, acadêmico, extensão e portal.",
+              "Integrates identity, academic, extension and portal.",
+            ),
+            references: ["uni-governance"],
+            level: "context",
+            position: { x: 350, y: 140 },
+          },
+          {
+            id: "uni-institution",
+            label: l("Instituição / equipes", "Institution / teams"),
+            type: l("Atores institucionais", "Institutional actors"),
+            responsibility: l(
+              "Organizam produto, squads e governança.",
+              "Organize product, squads and governance.",
+            ),
+            references: ["uni-governance"],
+            level: "context",
+            position: { x: 700, y: 140 },
+          },
+        ],
+        edges: [
+          {
+            id: "uni-e1",
+            source: "uni-community",
+            target: "uni-platform",
+            references: ["uni-governance"],
+          },
+          {
+            id: "uni-e2",
+            source: "uni-institution",
+            target: "uni-platform",
+            references: ["uni-governance"],
+          },
+        ],
+      },
+      containers: {
+        nodes: [
+          {
+            id: "uni-frontend-app",
+            label: l("Frontend", "Frontend"),
+            type: l("Aplicação web", "Web application"),
+            technology: "Next.js / TypeScript",
+            responsibility: l(
+              "Experiências SSR para projetos, extensão e portal.",
+              "SSR experiences for projects, extension and portal.",
+            ),
+            references: ["uni-frontend"],
+            level: "containers",
+            position: { x: 20, y: 100 },
+          },
+          {
+            id: "uni-backend-app",
+            label: l("Backend modular", "Modular backend"),
+            type: l("Aplicação", "Application"),
+            technology: "Java 21 / Spring Boot 3.5.6",
+            responsibility: l(
+              "Fronteiras de auth, academicpi, extension e portal.",
+              "Boundaries for auth, academicpi, extension and portal.",
+            ),
+            references: ["uni-backend"],
+            level: "containers",
+            position: { x: 360, y: 100 },
+          },
+          {
+            id: "uni-database",
+            label: l("Database", "Database"),
+            type: l("Persistência", "Persistence"),
+            technology: "PostgreSQL 16",
+            responsibility: l(
+              "Migrations e seeds sintéticos sem dados pessoais.",
+              "Migrations and synthetic seeds without personal data.",
+            ),
+            references: ["uni-db"],
+            level: "containers",
+            position: { x: 710, y: 100 },
+          },
+          {
+            id: "uni-governance-node",
+            label: l("Governança", "Governance"),
+            type: l("Processo transversal", "Cross-cutting process"),
+            technology: "OpenAPI / GitHub Flow / Terraform",
+            responsibility: l(
+              "Contratos, squads e baseline organizacional.",
+              "Contracts, squads and organizational baseline.",
+            ),
+            references: ["uni-governance"],
+            level: "containers",
+            position: { x: 360, y: 280 },
+          },
+        ],
+        edges: [
+          {
+            id: "uni-c1",
+            source: "uni-frontend-app",
+            target: "uni-backend-app",
+            label: l("HTTP / contratos", "HTTP / contracts"),
+            references: ["uni-frontend", "uni-backend"],
+          },
+          {
+            id: "uni-c2",
+            source: "uni-backend-app",
+            target: "uni-database",
+            label: l("JDBC / migrations", "JDBC / migrations"),
+            references: ["uni-backend", "uni-db"],
+          },
+          {
+            id: "uni-c3",
+            source: "uni-governance-node",
+            target: "uni-backend-app",
+            label: l("baseline", "baseline"),
+            references: ["uni-governance"],
+          },
+        ],
+      },
+      components: {
+        nodes: [
+          {
+            id: "uni-auth",
+            label: l("Auth", "Auth"),
+            type: l("Módulo", "Module"),
+            responsibility: l(
+              "Identidade, sessão e autorização.",
+              "Identity, sessions and authorization.",
+            ),
+            references: ["uni-backend"],
+            level: "components",
+            position: { x: 30, y: 100 },
+          },
+          {
+            id: "uni-academic",
+            label: l("Academic PI", "Academic PI"),
+            type: l("Módulo", "Module"),
+            responsibility: l(
+              "Propostas, equipes, bancas, notas e entregáveis.",
+              "Proposals, teams, boards, grades and deliverables.",
+            ),
+            references: ["uni-backend"],
+            level: "components",
+            position: { x: 390, y: 100 },
+          },
+          {
+            id: "uni-extension",
+            label: l("Extension", "Extension"),
+            type: l("Módulo", "Module"),
+            responsibility: l(
+              "Editais, inscrições, atividades, horas e certificados.",
+              "Calls, applications, activities, hours and certificates.",
+            ),
+            references: ["uni-backend"],
+            level: "components",
+            position: { x: 390, y: 280 },
+          },
+          {
+            id: "uni-portal",
+            label: l("Portal", "Portal"),
+            type: l("Módulo", "Module"),
+            responsibility: l(
+              "Catálogo público e impacto.",
+              "Public catalog and impact.",
+            ),
+            references: ["uni-backend"],
+            level: "components",
+            position: { x: 740, y: 190 },
+          },
+        ],
+        edges: [
+          {
+            id: "uni-k1",
+            source: "uni-auth",
+            target: "uni-academic",
+            references: ["uni-backend"],
+          },
+          {
+            id: "uni-k2",
+            source: "uni-auth",
+            target: "uni-extension",
+            references: ["uni-backend"],
+          },
+          {
+            id: "uni-k3",
+            source: "uni-extension",
+            target: "uni-portal",
+            references: ["uni-backend"],
+          },
+        ],
+      },
+    },
+    useCases: [
+      {
+        id: "UNI-UC01",
+        title: l(
+          "Publicar um projeto de extensão",
+          "Publish an extension project",
+        ),
+        objective: l(
+          "Tornar um projeto institucional descobrível para comunidade e parceiros.",
+          "Make an institutional project discoverable to the community and partners.",
+        ),
+        actor: l("Equipe institucional", "Institutional team"),
+        preconditions: [
+          l(
+            "Equipe autenticada e módulo de extensão disponível.",
+            "Team is authenticated and extension module is available.",
+          ),
+        ],
+        trigger: l(
+          "Uma atividade ou edital é preparada para divulgação.",
+          "An activity or call is prepared for discovery.",
+        ),
+        outcome: l(
+          "O catálogo público apresenta o projeto conforme as regras do produto.",
+          "The public catalog presents the project according to product rules.",
+        ),
+        references: ["uni-governance", "uni-backend"],
+        steps: [
+          {
+            id: "uni-step-1",
+            label: l("Autenticar", "Authenticate"),
+            description: l(
+              "O módulo de identidade controla a sessão e o acesso.",
+              "The identity module controls session and access.",
+            ),
+            components: ["uni-auth"],
+            kind: "input",
+          },
+          {
+            id: "uni-step-2",
+            label: l("Registrar extensão", "Register extension"),
+            description: l(
+              "O módulo extension concentra edital, inscrição, atividade, horas e certificado.",
+              "The extension module owns call, application, activity, hours and certificate.",
+            ),
+            components: ["uni-extension", "uni-database"],
+            kind: "persist",
+          },
+          {
+            id: "uni-step-3",
+            label: l("Expor no portal", "Expose in portal"),
+            description: l(
+              "O módulo portal representa o catálogo público e impacto.",
+              "The portal module represents the public catalog and impact.",
+            ),
+            components: ["uni-portal", "uni-frontend-app"],
+            kind: "output",
+          },
+        ],
+      },
+    ],
+    decisions: [
+      {
+        title: l("Monólito modular", "Modular monolith"),
+        context: l(
+          "O backend documenta fronteiras entre módulos e proíbe acesso a internals de outro módulo.",
+          "The backend documents module boundaries and prohibits access to another module’s internals.",
+        ),
+        decision: l(
+          "Manter uma aplicação Spring Boot com módulos de domínio isolados por APIs públicas e contratos versionados.",
+          "Keep one Spring Boot application with domain modules isolated through public APIs and versioned contracts.",
+        ),
+        tradeoff: l(
+          "Simplifica execução e governança no início, mas exige disciplina de fronteiras internas.",
+          "Simplifies early execution and governance, but requires discipline around internal boundaries.",
+        ),
+        status: "verified",
+        references: ["uni-backend"],
+      },
+      {
+        title: l(
+          "Migrations incrementais e seeds sintéticos",
+          "Incremental migrations and synthetic seeds",
+        ),
+        context: l(
+          "O repositório de banco trata migrations, idempotência e anti-PII como gates.",
+          "The database repository treats migrations, idempotency and anti-PII as gates.",
+        ),
+        decision: l(
+          "Versionar mudanças de schema e validar seeds em PostgreSQL limpo.",
+          "Version schema changes and validate seeds on clean PostgreSQL.",
+        ),
+        tradeoff: l(
+          "Aumenta a previsibilidade de upgrades, com custo de manter a disciplina de migration.",
+          "Improves upgrade predictability at the cost of migration discipline.",
+        ),
+        status: "verified",
+        references: ["uni-db"],
+      },
+    ],
+    sections: [
+      {
+        id: "context",
+        title: l("Contexto institucional", "Institutional context"),
+        body: l(
+          "A plataforma reúne Projetos Integradores, Extensão Universitária, identidade institucional e portal público. Patrimônio, Carreira, Iniciação Científica e CPA/Ouvidoria aparecem como horizonte, não como escopo confirmado do MVP.",
+          "The platform brings together Integrative Projects, University Extension, institutional identity and a public portal. Patrimônio, Carreira, Iniciação Científica and CPA/Ouvidoria are documented as future horizon, not confirmed MVP scope.",
+        ),
+        references: ["uni-governance"],
+      },
+      {
+        id: "contribution",
+        title: l("Papel documentado", "Documented role"),
+        body: l(
+          "O repositório de governança identifica Luciano Menezes Júnior como Lead Product Owner / PO Coach, ao lado de um Product Owner e squads funcionais. Isso não equivale a atribuir toda a implementação a uma pessoa.",
+          "The governance repository identifies Luciano Menezes Júnior as Lead Product Owner / PO Coach, alongside a Product Owner and functional squads. This does not attribute all implementation to one person.",
+        ),
+        references: ["uni-governance"],
+      },
+    ],
+    next: "fieldops",
+  },
+  {
+    slug: "fieldops",
+    id: "FIELDOPS / 003",
+    title: l("FieldOps", "FieldOps"),
+    category: l(
+      "Inspeções técnicas · operações",
+      "Technical inspections · operations",
+    ),
+    summary: l(
+      "Plataforma para planejar, executar e revisar inspeções técnicas em campo.",
+      "Platform for planning, executing and reviewing technical field inspections.",
+    ),
+    value: l(
+      "Liga checklist, evidências, não conformidades e aprovação em um fluxo rastreável.",
+      "Connects checklists, evidence, non-conformities and approval in a traceable workflow.",
+    ),
+    role: l(
+      "O histórico registra contribuições na API, interface administrativa, mobile e documentação, em um produto desenvolvido por equipe.",
+      "The history records contributions across the API, admin interface, mobile app and documentation within a team-built product.",
+    ),
+    cover: "fieldops",
+    technologies: [
+      {
+        label: "Spring Boot 3.3.4",
+        group: l("Backend", "Backend"),
+        note: l(
+          "REST, regras, segurança e auditoria.",
+          "REST, business rules, security and audit.",
+        ),
+      },
+      {
+        label: "Angular 22",
+        group: l("Web", "Web"),
+        note: l(
+          "Interface administrativa do supervisor.",
+          "Supervisor administration interface.",
+        ),
+      },
+      {
+        label: "Expo SDK 57",
+        group: l("Mobile", "Mobile"),
+        note: l(
+          "Execução de inspeções pelo técnico.",
+          "Inspection execution for technicians.",
+        ),
+      },
+      {
+        label: "PostgreSQL 16",
+        group: l("Dados", "Data"),
+        note: l(
+          "Persistência do ciclo de inspeção.",
+          "Inspection lifecycle persistence.",
+        ),
+      },
+    ],
+    sources: [
+      {
+        id: "fieldops-api",
+        label: "API README",
+        path: "/home/lucianojr/Documents/fieldOps/API/README.md",
+        kind: "readme",
+      },
+      {
+        id: "fieldops-web",
+        label: "Admin README",
+        path: "/home/lucianojr/Documents/fieldOps/interface-administrativa/README.md",
+        kind: "readme",
+      },
+      {
+        id: "fieldops-mobile",
+        label: "Mobile README",
+        path: "/home/lucianojr/Documents/fieldOps/mobile/README.md",
+        kind: "readme",
+      },
+      {
+        id: "fieldops-compose",
+        label: "Production Compose",
+        path: "/home/lucianojr/Documents/fieldOps/API/docker-compose.prod.yml",
+        kind: "config",
+      },
+    ],
+    architecture: {
+      context: {
+        nodes: [
+          {
+            id: "field-tech",
+            label: l("Técnico", "Technician"),
+            type: l("Ator", "Actor"),
+            responsibility: l(
+              "Executa checklist, evidencia e não conformidades.",
+              "Completes checklists, evidence and non-conformities.",
+            ),
+            references: ["fieldops-mobile"],
+            level: "context",
+            position: { x: 30, y: 140 },
+          },
+          {
+            id: "field-platform",
+            label: l("FieldOps", "FieldOps"),
+            type: l("Sistema principal", "Main system"),
+            responsibility: l(
+              "Coordena planejamento, execução e revisão.",
+              "Coordinates planning, execution and review.",
+            ),
+            references: ["fieldops-api"],
+            level: "context",
+            position: { x: 350, y: 140 },
+          },
+          {
+            id: "field-supervisor",
+            label: l("Supervisor", "Supervisor"),
+            type: l("Ator", "Actor"),
+            responsibility: l(
+              "Planeja, revisa, aprova ou reprova.",
+              "Plans, reviews, approves or rejects.",
+            ),
+            references: ["fieldops-web"],
+            level: "context",
+            position: { x: 700, y: 140 },
+          },
+        ],
+        edges: [
+          {
+            id: "field-e1",
+            source: "field-tech",
+            target: "field-platform",
+            label: l("REST + JWT", "REST + JWT"),
+            references: ["fieldops-mobile"],
+          },
+          {
+            id: "field-e2",
+            source: "field-supervisor",
+            target: "field-platform",
+            label: l("REST + JWT", "REST + JWT"),
+            references: ["fieldops-web"],
+          },
+        ],
+      },
+      containers: {
+        nodes: [
+          {
+            id: "field-mobile",
+            label: l("Aplicativo mobile", "Mobile app"),
+            type: l("App de campo", "Field app"),
+            technology: "Expo SDK 57 / React Native",
+            responsibility: l(
+              "Carteira do dia, QR Code, checklist, evidência e envio.",
+              "Daily worklist, QR Code, checklist, evidence and submission.",
+            ),
+            references: ["fieldops-mobile"],
+            level: "containers",
+            position: { x: 20, y: 100 },
+          },
+          {
+            id: "field-admin",
+            label: l("Interface administrativa", "Admin interface"),
+            type: l("Web do supervisor", "Supervisor web"),
+            technology: "Angular 22",
+            responsibility: l(
+              "Cadastros, modelos, planejamento e revisão.",
+              "Records, templates, planning and review.",
+            ),
+            references: ["fieldops-web"],
+            level: "containers",
+            position: { x: 360, y: 100 },
+          },
+          {
+            id: "field-api",
+            label: l("API", "API"),
+            type: l("Servidor", "Server"),
+            technology: "Java 21 / Spring Boot 3.3.4",
+            responsibility: l(
+              "Regras, autenticação, persistência e auditoria.",
+              "Rules, authentication, persistence and audit.",
+            ),
+            references: ["fieldops-api"],
+            level: "containers",
+            position: { x: 700, y: 100 },
+          },
+          {
+            id: "field-db",
+            label: l("PostgreSQL + evidence", "PostgreSQL + evidence"),
+            type: l("Persistência", "Persistence"),
+            technology: "PostgreSQL 16 / filesystem",
+            responsibility: l(
+              "Inspeções, respostas e arquivos de evidência.",
+              "Inspections, answers and evidence files.",
+            ),
+            references: ["fieldops-api", "fieldops-compose"],
+            level: "containers",
+            position: { x: 700, y: 280 },
+          },
+        ],
+        edges: [
+          {
+            id: "field-c1",
+            source: "field-mobile",
+            target: "field-api",
+            label: l("REST + JWT", "REST + JWT"),
+            references: ["fieldops-mobile"],
+          },
+          {
+            id: "field-c2",
+            source: "field-admin",
+            target: "field-api",
+            label: l("REST + JWT", "REST + JWT"),
+            references: ["fieldops-web"],
+          },
+          {
+            id: "field-c3",
+            source: "field-api",
+            target: "field-db",
+            label: l("JPA / audit", "JPA / audit"),
+            references: ["fieldops-api"],
+          },
+        ],
+      },
+      components: {
+        nodes: [
+          {
+            id: "field-planning",
+            label: l("Planning", "Planning"),
+            type: l("Módulo", "Module"),
+            responsibility: l(
+              "Cadastros, modelos e agendamento.",
+              "Records, templates and scheduling.",
+            ),
+            references: ["fieldops-web", "fieldops-api"],
+            level: "components",
+            position: { x: 30, y: 100 },
+          },
+          {
+            id: "field-inspection",
+            label: l("Inspection", "Inspection"),
+            type: l("Módulo", "Module"),
+            responsibility: l(
+              "Execução de checklist e respostas.",
+              "Checklist execution and answers.",
+            ),
+            references: ["fieldops-mobile", "fieldops-api"],
+            level: "components",
+            position: { x: 390, y: 100 },
+          },
+          {
+            id: "field-review",
+            label: l("Review", "Review"),
+            type: l("Módulo", "Module"),
+            responsibility: l(
+              "Revisão, aprovação, reprovação e não conformidades.",
+              "Review, approval, rejection and non-conformities.",
+            ),
+            references: ["fieldops-web", "fieldops-api"],
+            level: "components",
+            position: { x: 740, y: 100 },
+          },
+        ],
+        edges: [
+          {
+            id: "field-k1",
+            source: "field-planning",
+            target: "field-inspection",
+            references: ["fieldops-api"],
+          },
+          {
+            id: "field-k2",
+            source: "field-inspection",
+            target: "field-review",
+            references: ["fieldops-api"],
+          },
+        ],
+      },
+    },
+    useCases: [
+      {
+        id: "FIELD-UC01",
+        title: l(
+          "Executar e revisar inspeção",
+          "Execute and review inspection",
+        ),
+        objective: l(
+          "Levar uma inspeção planejada até a revisão auditada.",
+          "Move a planned inspection through audited review.",
+        ),
+        actor: l("Técnico e supervisor", "Technician and supervisor"),
+        preconditions: [
+          l(
+            "Inspeção atribuída e checklist disponível.",
+            "Inspection is assigned and checklist is available.",
+          ),
+        ],
+        trigger: l(
+          "O técnico inicia a inspeção no dispositivo.",
+          "The technician starts the inspection on the device.",
+        ),
+        outcome: l(
+          "A inspeção é aprovada ou retorna para correção com motivo.",
+          "The inspection is approved or returned for correction with a reason.",
+        ),
+        references: ["fieldops-api", "fieldops-mobile", "fieldops-web"],
+        steps: [
+          {
+            id: "field-step-1",
+            label: l("Receber carteira", "Receive worklist"),
+            description: l(
+              "O app consulta inspeções atribuídas ao técnico.",
+              "The app queries inspections assigned to the technician.",
+            ),
+            components: ["field-mobile", "field-planning"],
+            kind: "input",
+          },
+          {
+            id: "field-step-2",
+            label: l("Executar checklist", "Complete checklist"),
+            description: l(
+              "O técnico responde itens e registra evidências ou não conformidades.",
+              "The technician answers items and records evidence or non-conformities.",
+            ),
+            components: ["field-mobile", "field-inspection"],
+            kind: "process",
+          },
+          {
+            id: "field-step-3",
+            label: l("Enviar para revisão", "Submit for review"),
+            description: l(
+              "A API persiste respostas e altera o ciclo de status.",
+              "The API persists answers and changes the status lifecycle.",
+            ),
+            components: ["field-api", "field-db", "field-inspection"],
+            kind: "persist",
+          },
+          {
+            id: "field-step-4",
+            label: l("Aprovar ou reprovar", "Approve or reject"),
+            description: l(
+              "O supervisor revisa e aprova ou devolve com motivo.",
+              "The supervisor reviews and approves or returns it with a reason.",
+            ),
+            components: ["field-admin", "field-review"],
+            kind: "decision",
+          },
+        ],
+      },
+    ],
+    decisions: [
+      {
+        title: l("API como ponto de encontro", "API as the meeting point"),
+        context: l(
+          "Os três repositórios documentam que mobile e web não se comunicam diretamente.",
+          "The three repositories document that mobile and web do not communicate directly.",
+        ),
+        decision: l(
+          "Concentrar regras e sincronização na API REST com JWT.",
+          "Concentrate rules and synchronization in the REST API with JWT.",
+        ),
+        tradeoff: l(
+          "Mantém uma fronteira clara e auditável, exigindo disponibilidade da API para sincronizar.",
+          "Keeps a clear, auditable boundary, requiring API availability for synchronization.",
+        ),
+        status: "verified",
+        references: ["fieldops-api", "fieldops-web", "fieldops-mobile"],
+      },
+      {
+        title: l(
+          "Evidência no fluxo, não em um dashboard",
+          "Evidence in the workflow, not a dashboard",
+        ),
+        context: l(
+          "A documentação descreve fotos, não conformidades e revisão como parte da inspeção.",
+          "The documentation describes photos, non-conformities and review as part of the inspection.",
+        ),
+        decision: l(
+          "Modelar evidência como parte do ciclo de inspeção.",
+          "Model evidence as part of the inspection lifecycle.",
+        ),
+        tradeoff: l(
+          "A revisão fica rastreável, com mais estados e casos de correção para testar.",
+          "Review becomes traceable, with more states and correction cases to test.",
+        ),
+        status: "verified",
+        references: ["fieldops-api", "fieldops-mobile"],
+      },
+    ],
+    sections: [
+      {
+        id: "context",
+        title: l("Problema operacional", "Operational problem"),
+        body: l(
+          "Uma inspeção precisa atravessar planejamento, execução em campo e revisão, inclusive quando o técnico está sem sinal. O sistema separa esses papéis e preserva a trilha de auditoria.",
+          "An inspection must move through planning, field execution and review, including when the technician is offline. The system separates these roles and preserves an audit trail.",
+        ),
+        references: ["fieldops-api", "fieldops-mobile"],
+      },
+      {
+        id: "contribution",
+        title: l("Minha contribuição", "My contribution"),
+        body: l(
+          "O histórico dos repositórios registra trabalho de Luciano na API, interface administrativa, aplicativo mobile e documentação; a arquitetura e a entrega foram coletivas.",
+          "Repository history records Luciano's work across the API, admin interface, mobile app and documentation; architecture and delivery were collaborative.",
+        ),
+        references: ["fieldops-api", "fieldops-web", "fieldops-mobile"],
+      },
+    ],
+    next: "ai-fraud-detection",
+  },
+];
+
+const extraUseCases: Record<string, UseCase[]> = {
+  "ai-fraud-detection": [
+    {
+      id: "CASE-UC02",
+      title: l("Detectar Card Testing", "Detect Card Testing"),
+      objective: l(
+        "Encontrar tentativas repetidas de validação de cartões antes que se tornem um incidente maior.",
+        "Find repeated card-validation attempts before they become a larger incident.",
+      ),
+      actor: l("Pipeline de detecção", "Detection pipeline"),
+      preconditions: [
+        l(
+          "Dados do cenário RF01 estão disponíveis para processamento.",
+          "RF01 scenario data is available for processing.",
+        ),
+      ],
+      trigger: l(
+        "Uma execução de detecção é iniciada.",
+        "A detection run is started.",
+      ),
+      outcome: l(
+        "Sinais RF01 são persistidos para revisão no monitor.",
+        "RF01 signals are persisted for review in the monitor.",
+      ),
+      steps: [
+        {
+          id: "case-card-1",
+          label: l("Receber transações", "Receive transactions"),
+          description: l(
+            "A execução lê o conjunto de transações do cenário e aplica o contrato da API.",
+            "The run reads the scenario transaction set and applies the API contract.",
+          ),
+          components: ["case-worker", "case-postgres"],
+          kind: "input",
+        },
+        {
+          id: "case-card-2",
+          label: l("Aplicar regra RF01", "Apply RF01 rule"),
+          description: l(
+            "A regra determinística identifica o padrão de Card Testing documentado no projeto.",
+            "The deterministic rule identifies the Card Testing pattern documented by the project.",
+          ),
+          components: ["case-rf01", "case-worker"],
+          kind: "process",
+        },
+        {
+          id: "case-card-3",
+          label: l("Persistir incidente", "Persist incident"),
+          description: l(
+            "O resultado passa pelo quality gate e fica disponível para investigação.",
+            "The result passes the quality gate and becomes available for investigation.",
+          ),
+          components: ["case-evidence", "case-postgres"],
+          kind: "output",
+        },
+      ],
+      alternateFlows: [
+        l(
+          "Se a qualidade do conjunto não passa no gate, a execução é bloqueada.",
+          "If dataset quality does not pass the gate, the run is blocked.",
+        ),
+      ],
+      exceptions: [
+        l(
+          "A integração Gemini não é necessária para esta detecção determinística.",
+          "The Gemini integration is not required for this deterministic detection.",
+        ),
+      ],
+      references: ["case-readme", "case-api"],
+    },
+    {
+      id: "CASE-UC03",
+      title: l("Detectar Pix Smurfing", "Detect Pix Smurfing"),
+      objective: l(
+        "Relacionar múltiplas transações de Pix ao padrão RF03 configurado no projeto.",
+        "Relate multiple Pix transactions to the RF03 pattern configured in the project.",
+      ),
+      actor: l("Pipeline de detecção", "Detection pipeline"),
+      preconditions: [
+        l(
+          "Dados do cenário RF03 estão disponíveis.",
+          "RF03 scenario data is available.",
+        ),
+      ],
+      trigger: l(
+        "O operador ou uma execução agenda a detecção RF03.",
+        "An operator or a run schedules RF03 detection.",
+      ),
+      outcome: l(
+        "O sinal é convertido em incidente com evidências consultáveis.",
+        "The signal becomes an incident with queryable evidence.",
+      ),
+      steps: [
+        {
+          id: "case-pix-1",
+          label: l("Agrupar transações", "Group transactions"),
+          description: l(
+            "O processo organiza as transações pelas entidades usadas na regra.",
+            "The process organizes transactions by the entities used by the rule.",
+          ),
+          components: ["case-worker", "case-postgres"],
+          kind: "process",
+        },
+        {
+          id: "case-pix-2",
+          label: l("Aplicar regra RF03", "Apply RF03 rule"),
+          description: l(
+            "A detecção determinística procura o cenário de Pix Smurfing implementado.",
+            "The deterministic detector looks for the implemented Pix Smurfing scenario.",
+          ),
+          components: ["case-rf03", "case-worker"],
+          kind: "process",
+        },
+        {
+          id: "case-pix-3",
+          label: l("Relacionar evidências", "Relate evidence"),
+          description: l(
+            "O incidente mantém o vínculo entre regra, transações e evidências.",
+            "The incident keeps the relationship between rule, transactions and evidence.",
+          ),
+          components: ["case-evidence", "case-postgres"],
+          kind: "output",
+        },
+      ],
+      alternateFlows: [
+        l(
+          "O operador pode abrir o incidente e seguir para o Graph Explorer.",
+          "The operator can open the incident and continue to Graph Explorer.",
+        ),
+      ],
+      references: ["case-readme", "case-api"],
+    },
+    {
+      id: "CASE-UC04",
+      title: l(
+        "Analisar relações e contexto",
+        "Analyze relationships and context",
+      ),
+      objective: l(
+        "Explorar entidades conectadas para ampliar a investigação de um incidente.",
+        "Explore connected entities to extend an incident investigation.",
+      ),
+      actor: l("Operador forense", "Forensic operator"),
+      preconditions: [
+        l(
+          "Incidente e evidências estão persistidos.",
+          "Incident and evidence are persisted.",
+        ),
+      ],
+      trigger: l(
+        "O operador abre o Graph Explorer a partir de um incidente.",
+        "The operator opens Graph Explorer from an incident.",
+      ),
+      outcome: l(
+        "Caminhos de 1 a 3 saltos ficam disponíveis para análise.",
+        "One-to-three-hop paths become available for analysis.",
+      ),
+      steps: [
+        {
+          id: "case-graph-1",
+          label: l("Consultar entidades", "Query entities"),
+          description: l(
+            "A interface envia a consulta de relacionamento para a API.",
+            "The interface sends the relationship query to the API.",
+          ),
+          components: ["case-frontend", "case-api-container"],
+          kind: "input",
+        },
+        {
+          id: "case-graph-2",
+          label: l("Calcular caminhos", "Calculate paths"),
+          description: l(
+            "Os módulos de grafo percorrem as relações persistidas.",
+            "The graph modules traverse persisted relationships.",
+          ),
+          components: ["case-graph", "case-postgres"],
+          kind: "process",
+        },
+        {
+          id: "case-graph-3",
+          label: l("Revisar contexto", "Review context"),
+          description: l(
+            "O operador compara o caminho com as evidências do incidente.",
+            "The operator compares the path with the incident evidence.",
+          ),
+          components: ["case-evidence", "case-graph"],
+          kind: "output",
+        },
+      ],
+      alternateFlows: [
+        l(
+          "Uma análise complementar com Gemini pode ser acionada quando a configuração estiver disponível.",
+          "A complementary Gemini analysis can be triggered when configuration is available.",
+        ),
+      ],
+      exceptions: [
+        l(
+          "BigQuery e Property Graph permanecem como referências de evolução, não como runtime local atual.",
+          "BigQuery and Property Graph remain evolution references, not the current local runtime.",
+        ),
+      ],
+      references: ["case-api", "case-graph"],
+    },
+  ],
+  unisenai: [
+    {
+      id: "UNI-UC02",
+      title: l("Consultar o catálogo público", "Browse the public catalog"),
+      objective: l(
+        "Permitir que comunidade e parceiros encontrem projetos publicados.",
+        "Let the community and partners find published projects.",
+      ),
+      actor: l("Comunidade externa", "External community"),
+      preconditions: [
+        l(
+          "Há projetos com publicação pública aprovada.",
+          "Projects with approved public publication exist.",
+        ),
+      ],
+      trigger: l(
+        "A pessoa acessa o portal e aplica filtros.",
+        "A person opens the portal and applies filters.",
+      ),
+      outcome: l(
+        "O catálogo apresenta projetos e informações públicas.",
+        "The catalog presents projects and public information.",
+      ),
+      steps: [
+        {
+          id: "uni-catalog-1",
+          label: l("Abrir portal", "Open portal"),
+          description: l(
+            "O frontend SSR carrega a entrada pública da plataforma.",
+            "The SSR frontend loads the platform public entry point.",
+          ),
+          components: ["uni-frontend-app", "uni-portal"],
+          kind: "input",
+        },
+        {
+          id: "uni-catalog-2",
+          label: l("Filtrar projetos", "Filter projects"),
+          description: l(
+            "O módulo portal consulta o catálogo conforme os critérios disponíveis.",
+            "The portal module queries the catalog using the available criteria.",
+          ),
+          components: ["uni-portal", "uni-database"],
+          kind: "process",
+        },
+        {
+          id: "uni-catalog-3",
+          label: l("Abrir detalhe", "Open detail"),
+          description: l(
+            "O projeto publicado é exibido com seu contexto institucional.",
+            "The published project is displayed with its institutional context.",
+          ),
+          components: ["uni-portal", "uni-frontend-app"],
+          kind: "output",
+        },
+      ],
+      references: ["uni-frontend", "uni-backend"],
+    },
+    {
+      id: "UNI-UC03",
+      title: l("Gerir um Projeto Integrador", "Manage an Integrative Project"),
+      objective: l(
+        "Organizar proposta, equipe, banca, avaliação e entregáveis em um fluxo acadêmico.",
+        "Organize proposal, team, board, evaluation and deliverables in an academic flow.",
+      ),
+      actor: l("Equipe acadêmica", "Academic team"),
+      preconditions: [
+        l(
+          "Usuário autenticado com perfil compatível.",
+          "User is authenticated with a compatible role.",
+        ),
+      ],
+      trigger: l(
+        "Uma proposta de Projeto Integrador é criada ou atualizada.",
+        "An Integrative Project proposal is created or updated.",
+      ),
+      outcome: l(
+        "O projeto mantém seu ciclo acadêmico e seus registros persistidos.",
+        "The project keeps its academic lifecycle and persisted records.",
+      ),
+      steps: [
+        {
+          id: "uni-pi-1",
+          label: l("Autenticar perfil", "Authenticate profile"),
+          description: l(
+            "Auth valida a sessão e as permissões do perfil acadêmico.",
+            "Auth validates the academic profile session and permissions.",
+          ),
+          components: ["uni-auth"],
+          kind: "input",
+        },
+        {
+          id: "uni-pi-2",
+          label: l("Coordenar proposta", "Coordinate proposal"),
+          description: l(
+            "O módulo Academic PI organiza proposta, equipe e entregáveis.",
+            "The Academic PI module organizes proposal, team and deliverables.",
+          ),
+          components: ["uni-academic", "uni-database"],
+          kind: "process",
+        },
+        {
+          id: "uni-pi-3",
+          label: l("Registrar avaliação", "Record evaluation"),
+          description: l(
+            "Bancas, notas e entregáveis compõem o registro acadêmico do projeto.",
+            "Boards, grades and deliverables compose the project academic record.",
+          ),
+          components: ["uni-academic", "uni-database"],
+          kind: "persist",
+        },
+      ],
+      alternateFlows: [
+        l(
+          "A interface pode retornar o fluxo para ajustes antes da conclusão.",
+          "The interface can return the flow for adjustments before completion.",
+        ),
+      ],
+      references: ["uni-backend", "uni-db"],
+    },
+    {
+      id: "UNI-UC04",
+      title: l("Participar de uma atividade", "Participate in an activity"),
+      objective: l(
+        "Conectar identidade, inscrição, horas e certificados na extensão universitária.",
+        "Connect identity, enrollment, hours and certificates in university extension.",
+      ),
+      actor: l("Estudante ou participante", "Student or participant"),
+      preconditions: [
+        l(
+          "Atividade ou edital de extensão está disponível.",
+          "An extension activity or call is available.",
+        ),
+      ],
+      trigger: l(
+        "A pessoa inicia uma inscrição autenticada.",
+        "The person starts an authenticated application.",
+      ),
+      outcome: l(
+        "A participação é registrada no módulo de extensão.",
+        "Participation is recorded in the extension module.",
+      ),
+      steps: [
+        {
+          id: "uni-ext-1",
+          label: l("Entrar na plataforma", "Sign in"),
+          description: l(
+            "A identidade institucional cria o contexto da sessão.",
+            "Institutional identity creates the session context.",
+          ),
+          components: ["uni-auth", "uni-frontend-app"],
+          kind: "input",
+        },
+        {
+          id: "uni-ext-2",
+          label: l("Inscrever-se", "Apply"),
+          description: l(
+            "Extension registra a inscrição e as atividades relacionadas.",
+            "Extension records the application and related activities.",
+          ),
+          components: ["uni-extension", "uni-database"],
+          kind: "process",
+        },
+        {
+          id: "uni-ext-3",
+          label: l("Consolidar participação", "Consolidate participation"),
+          description: l(
+            "Horas e certificados são tratados pelo fluxo documentado do módulo.",
+            "Hours and certificates are handled by the module documented flow.",
+          ),
+          components: ["uni-extension", "uni-database"],
+          kind: "output",
+        },
+      ],
+      references: ["uni-backend", "uni-db"],
+    },
+  ],
+  fieldops: [
+    {
+      id: "FIELD-UC02",
+      title: l("Planejar uma inspeção", "Plan an inspection"),
+      objective: l(
+        "Transformar modelos e agenda em uma inspeção atribuída a um técnico.",
+        "Turn templates and scheduling into an inspection assigned to a technician.",
+      ),
+      actor: l("Supervisor", "Supervisor"),
+      preconditions: [
+        l(
+          "Supervisor autenticado e modelos disponíveis.",
+          "Supervisor is authenticated and templates are available.",
+        ),
+      ],
+      trigger: l(
+        "O supervisor cria uma agenda de inspeção.",
+        "The supervisor creates an inspection schedule.",
+      ),
+      outcome: l(
+        "A inspeção aparece na carteira do técnico.",
+        "The inspection appears in the technician worklist.",
+      ),
+      steps: [
+        {
+          id: "field-plan-1",
+          label: l("Configurar checklist", "Configure checklist"),
+          description: l(
+            "A interface administrativa envia o modelo para a API.",
+            "The admin interface sends the template to the API.",
+          ),
+          components: ["field-admin", "field-planning", "field-api"],
+          kind: "input",
+        },
+        {
+          id: "field-plan-2",
+          label: l("Atribuir técnico", "Assign technician"),
+          description: l(
+            "A API persiste a agenda e o responsável pela execução.",
+            "The API persists the schedule and execution owner.",
+          ),
+          components: ["field-planning", "field-api", "field-db"],
+          kind: "persist",
+        },
+        {
+          id: "field-plan-3",
+          label: l("Disponibilizar carteira", "Publish worklist"),
+          description: l(
+            "O app consulta a inspeção atribuída no próximo acesso.",
+            "The app queries the assigned inspection on the next access.",
+          ),
+          components: ["field-mobile", "field-api"],
+          kind: "output",
+        },
+      ],
+      references: ["fieldops-api", "fieldops-web", "fieldops-mobile"],
+    },
+    {
+      id: "FIELD-UC03",
+      title: l(
+        "Sincronizar uma inspeção offline",
+        "Sync an offline inspection",
+      ),
+      objective: l(
+        "Preservar respostas e evidências quando a execução em campo perde conectividade.",
+        "Preserve answers and evidence when field execution loses connectivity.",
+      ),
+      actor: l("Técnico", "Technician"),
+      preconditions: [
+        l(
+          "A inspeção foi carregada no dispositivo.",
+          "The inspection was loaded on the device.",
+        ),
+      ],
+      trigger: l(
+        "O técnico responde itens sem conexão estável.",
+        "The technician answers items without stable connectivity.",
+      ),
+      outcome: l(
+        "A fila local envia os dados quando a API volta a estar disponível.",
+        "The local queue sends data when the API becomes available again.",
+      ),
+      steps: [
+        {
+          id: "field-offline-1",
+          label: l("Salvar localmente", "Save locally"),
+          description: l(
+            "O app mantém respostas e fotos na fila offline.",
+            "The app keeps answers and photos in the offline queue.",
+          ),
+          components: ["field-mobile"],
+          kind: "persist",
+        },
+        {
+          id: "field-offline-2",
+          label: l("Retomar conexão", "Recover connection"),
+          description: l(
+            "O mecanismo de sincronização detecta a disponibilidade da API.",
+            "The sync mechanism detects API availability.",
+          ),
+          components: ["field-mobile", "field-api"],
+          kind: "process",
+        },
+        {
+          id: "field-offline-3",
+          label: l("Enviar pendências", "Upload pending data"),
+          description: l(
+            "Respostas e evidências são transmitidas e persistidas no backend.",
+            "Answers and evidence are transmitted and persisted in the backend.",
+          ),
+          components: ["field-mobile", "field-api", "field-db"],
+          kind: "output",
+        },
+      ],
+      alternateFlows: [
+        l(
+          "Itens que falham permanecem na fila para uma nova tentativa.",
+          "Failed items remain queued for another attempt.",
+        ),
+      ],
+      exceptions: [
+        l(
+          "O projeto não apresenta um modo de comunicação direta entre mobile e interface web.",
+          "The project does not use direct communication between mobile and web interface.",
+        ),
+      ],
+      references: ["fieldops-mobile", "fieldops-api"],
+    },
+  ],
+};
+
+for (const project of projects) {
+  project.useCases.push(...(extraUseCases[project.slug] ?? []));
+}
+
+projects[0].sections.push(
+  {
+    id: "solution",
+    title: l("Solução desenvolvida", "Developed solution"),
+    body: l(
+      "O MVP combina regras determinísticas, persistência de incidentes, consulta de evidências e exploração de caminhos em grafo. A integração com Gemini aparece como análise complementar configurável, separada do núcleo de detecção.",
+      "The MVP combines deterministic rules, incident persistence, evidence queries and graph-path exploration. Gemini appears as a configurable complementary analysis, separate from the detection core.",
+    ),
+    references: ["case-readme", "case-api"],
+  },
+  {
+    id: "challenges",
+    title: l("Desafios e aprendizados", "Challenges & learnings"),
+    body: l(
+      "O desafio central é manter a investigação explicável: cada sinal precisa retornar ao incidente, à evidência e ao relacionamento consultado. A separação entre runtime local e integrações futuras mantém o fluxo reproduzível.",
+      "The central challenge is keeping investigation explainable: every signal must lead back to the incident, evidence and queried relationship. Separating the local runtime from future integrations keeps the flow reproducible.",
+    ),
+    references: ["case-readme", "case-api"],
+  },
+);
+projects[1].sections.push(
+  {
+    id: "solution",
+    title: l("Solução desenvolvida", "Developed solution"),
+    body: l(
+      "A plataforma organiza identidade, Projetos Integradores, Extensão Universitária e portal público em módulos de domínio, com frontend SSR, contratos de backend e persistência versionada.",
+      "The platform organizes identity, Integrative Projects, University Extension and the public portal into domain modules, with an SSR frontend, backend contracts and versioned persistence.",
+    ),
+    references: ["uni-backend", "uni-frontend", "uni-db"],
+  },
+  {
+    id: "challenges",
+    title: l("Desafios e aprendizados", "Challenges & learnings"),
+    body: l(
+      "O principal desafio é coordenar fronteiras de produto e de código: contratos, permissões, migrations e responsabilidades de squads precisam evoluir sem transformar o monólito em dependências cruzadas.",
+      "The main challenge is coordinating product and code boundaries: contracts, permissions, migrations and squad responsibilities must evolve without turning the monolith into cross-module coupling.",
+    ),
+    references: ["uni-governance", "uni-backend"],
+  },
+);
+projects[2].sections.push(
+  {
+    id: "solution",
+    title: l("Solução desenvolvida", "Developed solution"),
+    body: l(
+      "FieldOps separa a operação em três superfícies: planejamento e revisão na interface administrativa, execução no app mobile e regras, autenticação, persistência e auditoria na API.",
+      "FieldOps separates the operation into three surfaces: planning and review in the admin interface, execution in the mobile app, and rules, authentication, persistence and audit in the API.",
+    ),
+    references: ["fieldops-api", "fieldops-web", "fieldops-mobile"],
+  },
+  {
+    id: "challenges",
+    title: l("Desafios e aprendizados", "Challenges & learnings"),
+    body: l(
+      "A operação em campo exige tratar conectividade como parte do fluxo. A fila offline do mobile, o envio de evidências e a transição para revisão precisam preservar estados compreensíveis para técnico e supervisor.",
+      "Field operation requires treating connectivity as part of the flow. The mobile offline queue, evidence upload and transition to review must preserve understandable states for technician and supervisor.",
+    ),
+    references: ["fieldops-mobile", "fieldops-api"],
+  },
+);
+
+projects[0].publicResources = [];
+projects[0].seo = {
+  title: l(
+    "AI Fraud Detection — Estudo de caso",
+    "AI Fraud Detection — Case study",
+  ),
+  description: l(
+    "Detecção determinística, evidências e exploração de relacionamentos em um MVP antifraude local.",
+    "Deterministic detection, evidence and relationship exploration in a local antifraud MVP.",
+  ),
+};
+projects[1].publicResources = [
+  {
+    label: l("Governança UniSENAI", "UniSENAI governance"),
+    url: "https://github.com/UniSENAI-Sorocaba/plataforma-governance",
+    kind: "repository",
+  },
+  {
+    label: l("Backend da plataforma", "Platform backend"),
+    url: "https://github.com/UniSENAI-Sorocaba/plataforma-backend",
+    kind: "repository",
+  },
+  {
+    label: l("Frontend da plataforma", "Platform frontend"),
+    url: "https://github.com/UniSENAI-Sorocaba/plataforma-frontend",
+    kind: "repository",
+  },
+  {
+    label: l("Banco de dados", "Database"),
+    url: "https://github.com/UniSENAI-Sorocaba/plataforma-database",
+    kind: "repository",
+  },
+];
+projects[1].seo = {
+  title: l(
+    "UniSENAI Digital Platform — Estudo de caso",
+    "UniSENAI Digital Platform — Case study",
+  ),
+  description: l(
+    "Produto institucional modular para projetos acadêmicos, extensão, identidade e catálogo público.",
+    "Modular institutional product for academic projects, extension, identity and public catalog.",
+  ),
+};
+projects[2].publicResources = [
+  {
+    label: l("API FieldOps", "FieldOps API"),
+    url: "https://github.com/Project-FielOps/API",
+    kind: "repository",
+  },
+  {
+    label: l("Interface administrativa", "Admin interface"),
+    url: "https://github.com/Project-FielOps/interface-administrativa",
+    kind: "repository",
+  },
+  {
+    label: l("Aplicativo mobile", "Mobile app"),
+    url: "https://github.com/Project-FielOps/aplicativo-mobile",
+    kind: "repository",
+  },
+  {
+    label: l("Documentação FieldOps", "FieldOps documentation"),
+    url: "https://github.com/Project-FielOps/Docs",
+    kind: "documentation",
+  },
+];
+projects[2].seo = {
+  title: l("FieldOps — Estudo de caso", "FieldOps — Case study"),
+  description: l(
+    "Planejamento, execução mobile, evidências e revisão de inspeções técnicas em campo.",
+    "Planning, mobile execution, evidence and review for technical field inspections.",
+  ),
+};
+
+export const projectBySlug = (slug: string) =>
+  projects.find((project) => project.slug === slug);

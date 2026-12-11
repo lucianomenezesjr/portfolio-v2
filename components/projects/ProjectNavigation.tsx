@@ -1,0 +1,121 @@
+"use client";
+import { useEffect, useState } from "react";
+import type { Locale, Project } from "../../lib/projects/types";
+
+const ids = [
+  "overview",
+  "context",
+  "solution",
+  "architecture",
+  "use-cases",
+  "contribution",
+  "decisions",
+  "challenges",
+  "stack",
+  "resources",
+];
+const labels = {
+  pt: [
+    "Visão geral",
+    "Contexto e problema",
+    "Solução desenvolvida",
+    "Arquitetura do sistema",
+    "Casos de uso",
+    "Minha contribuição",
+    "Decisões de engenharia",
+    "Desafios e aprendizados",
+    "Stack tecnológica",
+    "Recursos do projeto",
+  ],
+  en: [
+    "Overview",
+    "Context & problem",
+    "Developed solution",
+    "System architecture",
+    "Use cases",
+    "My contribution",
+    "Engineering decisions",
+    "Challenges & learnings",
+    "Technology stack",
+    "Project resources",
+  ],
+};
+
+export default function ProjectNavigation({
+  locale,
+  project,
+  next,
+}: {
+  locale: Locale;
+  project: Project;
+  next?: Project;
+}) {
+  const [active, setActive] = useState("overview");
+  const [theme, setTheme] = useState("dark");
+  useEffect(() => {
+    const stored = localStorage.getItem("theme") ?? "dark";
+    setTheme(stored);
+    document.documentElement.dataset.theme = stored;
+    const update = () => {
+      const marker = window.innerHeight * 0.3;
+      let current = "overview";
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= marker) current = id;
+      }
+      setActive(current);
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
+  const other = locale === "pt" ? "en" : "pt";
+  function toggleTheme() {
+    const nextTheme = theme === "dark" ? "light" : "dark";
+    setTheme(nextTheme);
+    document.documentElement.dataset.theme = nextTheme;
+    localStorage.setItem("theme", nextTheme);
+  }
+  return (
+    <aside className="project-nav">
+      <div className="project-nav-top">
+        <a href={`/${locale}#work`} className="back-link">
+          ← {locale === "pt" ? "Todos os projetos" : "All projects"}
+        </a>
+        <div className="project-nav-actions">
+          <button
+            onClick={toggleTheme}
+            aria-label={locale === "pt" ? "Alternar tema" : "Toggle theme"}
+          >
+            {theme === "dark" ? "☼" : "◐"}
+          </button>
+          <a
+            href={`/${other}/work/${project.slug}`}
+            aria-label={
+              locale === "pt" ? "Mudar para inglês" : "Switch to Portuguese"
+            }
+          >
+            {other.toUpperCase()}
+          </a>
+        </div>
+      </div>
+      <div className="eyebrow">{project.id} / INDEX</div>
+      <nav
+        aria-label={locale === "pt" ? "Índice do estudo" : "Case study index"}
+      >
+        {ids.map((id, index) => (
+          <a key={id} href={`#${id}`} className={active === id ? "active" : ""}>
+            <span>{String(index + 1).padStart(2, "0")}</span>
+            {labels[locale][index]}
+          </a>
+        ))}
+      </nav>
+      {next && (
+        <a className="next-project" href={`/${locale}/work/${next.slug}`}>
+          <span>{locale === "pt" ? "Próximo projeto" : "Next project"}</span>
+          <strong>{next.title[locale]}</strong> ↗
+        </a>
+      )}
+    </aside>
+  );
+}

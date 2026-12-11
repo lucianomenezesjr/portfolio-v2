@@ -3,7 +3,7 @@ import {Canvas,useFrame} from '@react-three/fiber';
 import {OrbitControls,Line} from '@react-three/drei';
 import {useEffect,useMemo,useRef,useState,Component,type ReactNode} from 'react';
 import {Group,Vector3,Quaternion} from 'three';
-import type {Locale} from '../content/projects';
+import type {Locale} from '../lib/projects/types';
 const rad=Math.PI/180;
 export function geo(lat:number,lon:number,r=1){return new Vector3(r*Math.cos(lat*rad)*Math.sin(lon*rad),r*Math.sin(lat*rad),r*Math.cos(lat*rad)*Math.cos(lon*rad))}
 const origin=geo(-23.5,-47.46,1.015);
