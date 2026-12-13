@@ -20,23 +20,50 @@ function Cover({ kind, title }: { kind: Project["cover"]; title: string }) {
       role="img"
     >
       <div className="cover-grid" />
-      <div className="cover-system">
-        {labels[kind].map((label, index) => (
-          <span className={`cover-node n${index + 1}`} key={label}>
-            {label}
-          </span>
-        ))}
-        <i className="cover-line l1" />
-        <i className="cover-line l2" />
-        <i className="cover-line l3" />
-      </div>
-      <div className="cover-signature">
-        {kind === "fraud"
-          ? "DETECTION / GRAPH"
-          : kind === "platform"
-            ? "MODULES / CONTRACTS"
-            : "FIELD / API / REVIEW"}
-      </div>
+      {kind === "fraud" ? (
+        <div className="cover-fraud-flow" aria-hidden="true">
+          <div className="cover-fraud-stage stage-input">
+            <span className="cover-stage-index">01</span>
+            <strong>TRANSACTIONS</strong>
+            <small>card / pix</small>
+          </div>
+          <div className="cover-fraud-stage stage-rules">
+            <span className="cover-stage-index">02</span>
+            <strong>RF01 · RF03</strong>
+            <small>deterministic rules</small>
+          </div>
+          <div className="cover-fraud-stage stage-incident">
+            <span className="cover-stage-index">03</span>
+            <strong>INCIDENT</strong>
+            <small>evidence record</small>
+          </div>
+          <div className="cover-fraud-stage stage-investigation">
+            <span className="cover-stage-index">04</span>
+            <strong>INVESTIGATION</strong>
+            <small>graph / analysis</small>
+          </div>
+          <i className="cover-fraud-line line-one" />
+          <i className="cover-fraud-line line-two" />
+          <i className="cover-fraud-line line-three" />
+          <div className="cover-fraud-legend">LOCAL MVP / EXPLAINABLE FLOW</div>
+        </div>
+      ) : (
+        <div className="cover-system">
+          {labels[kind].map((label, index) => (
+            <span className={`cover-node n${index + 1}`} key={label}>
+              {label}
+            </span>
+          ))}
+          <i className="cover-line l1" />
+          <i className="cover-line l2" />
+          <i className="cover-line l3" />
+        </div>
+      )}
+      {kind !== "fraud" && (
+        <div className="cover-signature">
+          {kind === "platform" ? "MODULES / CONTRACTS" : "FIELD / API / REVIEW"}
+        </div>
+      )}
     </div>
   );
 }
