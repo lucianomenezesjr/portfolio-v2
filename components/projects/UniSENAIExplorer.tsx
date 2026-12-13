@@ -16,6 +16,9 @@ export default function UniSENAIExplorer({ project, locale }: { project: Project
     locale === "pt"
       ? { ecosystem: "Ecossistema", identity: "Identidade", data: "Dados", governance: "Governança" }[id]
       : { ecosystem: "Ecosystem", identity: "Identity", data: "Data", governance: "Governance" }[id];
+  const statusLabel = (status: ProductExplorerView["items"][number]["status"]) => locale === "pt"
+    ? { implemented: "Implementado", partial: "Parcial", future: "Planejado", documented: "Definido" }[status]
+    : { implemented: "Implemented", partial: "Partial", future: "Planned", documented: "Defined" }[status];
   return (
     <section className="explorer uni-explorer" id="ecosystem" aria-labelledby="unisenai-explorer-title">
       <div className="explorer-head">
@@ -41,7 +44,7 @@ export default function UniSENAIExplorer({ project, locale }: { project: Project
         <aside className="uni-inspector" aria-live="polite">
           <div className="eyebrow">{locale === "pt" ? "DETALHE DO ELEMENTO" : "ELEMENT DETAIL"}</div>
           <h3>{copy(selected.label, locale)}</h3>
-          <p className="inspector-type">{copy(selected.type, locale)} · {selected.status}</p>
+          <p className="inspector-type">{copy(selected.type, locale)} · {statusLabel(selected.status)}</p>
           <p>{copy(selected.responsibility, locale)}</p>
           <p className="inspector-detail">{copy(selected.details, locale)}</p>
           <div className="inspector-facts">

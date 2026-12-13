@@ -18,6 +18,7 @@ import type {
   Project,
 } from "../../lib/projects/types";
 import { copy, type Locale } from "../../lib/projects/types";
+import { caseSectionNumber } from "../../lib/projects/section-config";
 
 type Props = { project: Project; locale: Locale; focusIds?: string[] };
 type SystemNodeData = {
@@ -138,7 +139,7 @@ export default function ArchitectureExplorer({
       <div className="explorer-head">
         <div>
           <div className="eyebrow">
-            05 /{" "}
+            {caseSectionNumber(project, "architecture")} /{" "}
             {locale === "pt" ? "ARQUITETURA DO SISTEMA" : "SYSTEM ARCHITECTURE"}
           </div>
           <h2 id={`${project.slug}-architecture-title`}>

@@ -607,8 +607,8 @@ export const projects: Project[] = [
       "Connects academic, extension and public discovery flows through a modular architecture.",
     ),
     role: l(
-      "Lead Product Owner / PO Coach — conforme o repositório de governança; a execução é coletiva.",
-      "Lead Product Owner / PO Coach — according to the governance repository; delivery is collective.",
+      "Liderança de produto e coaching de PO, conectando visão, requisitos, priorização e colaboração entre squads.",
+      "Product leadership and PO coaching, connecting vision, requirements, prioritization and cross-squad collaboration.",
     ),
     cover: "platform",
     technologies: [
@@ -1097,8 +1097,8 @@ export const projects: Project[] = [
         id: "context",
         title: l("Contexto institucional", "Institutional context"),
         body: l(
-          "A plataforma reúne Projetos Integradores, Extensão Universitária, identidade institucional e portal público. Patrimônio, Carreira, Iniciação Científica e CPA/Ouvidoria aparecem como horizonte, não como escopo confirmado do MVP.",
-          "The platform brings together Integrative Projects, University Extension, institutional identity and a public portal. Patrimônio, Carreira, Iniciação Científica and CPA/Ouvidoria are documented as future horizon, not confirmed MVP scope.",
+          "Conectando conhecimento, projetos e oportunidades: a plataforma nasceu para dar uma superfície comum a iniciativas acadêmicas que precisavam ser organizadas, acompanhadas e encontradas. Projetos Integradores e Extensão passam a compartilhar identidade, regras de acesso e um caminho de publicação para aproximar estudantes, docentes, coordenação, comunidade e potenciais parceiros — sem confundir objetivo de produto com impacto já medido.",
+          "Connecting knowledge, projects and opportunities: the platform was created to give academic initiatives a common surface to be organized, followed and discovered. Integrative Projects and Extension share identity, access rules and a path to publication, bringing students, faculty, coordination, community and potential partners closer — without confusing product intent with measured impact.",
         ),
         references: ["uni-governance"],
       },
@@ -1111,7 +1111,7 @@ export const projects: Project[] = [
       {
         id: "identity",
         title: l("Identidade e acesso", "Identity and access"),
-        body: l("O fluxo combina sessão JWT condicional, vínculo acadêmico, papéis, permissões e catálogo de rotas. A implementação documenta negação por padrão e respostas distintas para não autenticado, proibido e indisponibilidade de política; a baseline remota permanece explicitamente pendente.", "The flow combines conditional JWT sessions, academic linkage, roles, permissions and a route catalog. The implementation documents default deny and distinct responses for unauthenticated, forbidden and policy-unavailable states; the remote baseline remains explicitly pending."),
+        body: l("O acesso combina sessão JWT condicional, vínculo acadêmico, papéis, permissões e catálogo de rotas. A política de negação por padrão separa autenticação de autorização: o token identifica o sujeito; a política decide se a operação pode alcançar um módulo protegido.", "Access combines conditional JWT sessions, academic linkage, roles, permissions and a route catalog. Default deny separates authentication from authorization: the token identifies the subject; policy decides whether an operation can reach a protected module."),
         references: ["uni-backend", "uni-db"],
       },
       {
@@ -1123,7 +1123,7 @@ export const projects: Project[] = [
       {
         id: "governance",
         title: l("Governança e limites", "Governance and limits"),
-        body: l("A governança combina liderança de produto, PO, squads funcionais, contratos OpenAPI, GitHub Flow e gates de qualidade. O material disponível comprova desenho, contratos e validações locais; não comprova publicação em produção, adoção, volume ou impacto quantitativo.", "Governance combines product leadership, PO, functional squads, OpenAPI contracts, GitHub Flow and quality gates. Available material proves design, contracts and local validations; it does not prove production publication, adoption, volume or quantitative impact."),
+        body: l("A governança transforma visão em backlog, organiza a colaboração entre Backend, Frontend, Banco de Dados, Cloud & DevOps e Qualidade, e usa contratos OpenAPI, GitHub Flow, critérios de aceite e gates como mecanismos de coordenação. A publicação em produção e resultados quantitativos não são afirmados porque não estão demonstrados nas fontes consultadas.", "Governance turns vision into backlog, organizes collaboration across Backend, Frontend, Database, Cloud & DevOps and Quality, and uses OpenAPI contracts, GitHub Flow, acceptance criteria and gates as coordination mechanisms. Production publication and quantitative results are not claimed because the consulted sources do not demonstrate them."),
         references: ["uni-governance", "uni-quality"],
       },
       {
@@ -1134,10 +1134,10 @@ export const projects: Project[] = [
       },
       {
         id: "contribution",
-        title: l("Papel documentado", "Documented role"),
+        title: l("Minha contribuição", "My contribution"),
         body: l(
-          "O repositório de governança identifica Luciano Menezes Júnior como Lead Product Owner / PO Coach, ao lado de um Product Owner e squads funcionais. Isso não equivale a atribuir toda a implementação a uma pessoa.",
-          "The governance repository identifies Luciano Menezes Júnior as Lead Product Owner / PO Coach, alongside a Product Owner and functional squads. This does not attribute all implementation to one person.",
+          "Atuei na liderança de produto e no coaching de PO: estruturei visão, requisitos, prioridades, critérios de aceite e a coordenação entre squads. A contribuição é de produto e governança; a implementação foi construída em colaboração com Backend, Frontend, Banco de Dados, Cloud & DevOps e Qualidade.",
+          "I contributed through product leadership and PO coaching: shaping vision, requirements, priorities, acceptance criteria and cross-squad coordination. The contribution is product and governance focused; implementation was built collaboratively across Backend, Frontend, Database, Cloud & DevOps and Quality.",
         ),
         references: ["uni-governance"],
       },
@@ -2063,6 +2063,15 @@ const extraUseCases: Record<string, UseCase[]> = {
 
 for (const project of projects) {
   project.useCases.push(...(extraUseCases[project.slug] ?? []));
+}
+
+// Keep the public narrative focused on distinct flows; the earlier additions
+// are retained in history but do not duplicate the audited catalog cases.
+const unisenai = projects.find((project) => project.slug === "unisenai");
+if (unisenai) {
+  unisenai.useCases = unisenai.useCases.filter(
+    (useCase) => !["UNI-UC06", "UNI-UC07", "UNI-UC08"].includes(useCase.id),
+  );
 }
 
 projects[0].sections.push(

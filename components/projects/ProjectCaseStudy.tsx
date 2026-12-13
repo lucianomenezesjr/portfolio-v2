@@ -7,6 +7,7 @@ import ArchitectureExplorer from "./ArchitectureExplorer";
 import ProjectNavigation from "./ProjectNavigation";
 import UseCaseExplorer from "./UseCaseExplorer";
 import UniSENAIExplorer from "./UniSENAIExplorer";
+import { caseSectionLabel, caseSectionNumber, getCaseSections } from "../../lib/projects/section-config";
 
 function Cover({ kind, title }: { kind: Project["cover"]; title: string }) {
   const labels = {
@@ -135,8 +136,7 @@ export default function ProjectCaseStudy({
     "data-architecture": pt ? "08 / ARQUITETURA DE DADOS" : "08 / DATA ARCHITECTURE",
     governance: pt ? "09 / GOVERNANÇA DO PRODUTO" : "09 / PRODUCT GOVERNANCE",
   };
-  const orderedSections =
-    project.slug === "ai-fraud-detection" ? fraudSectionOrder : project.slug === "unisenai" ? uniSectionOrder : sectionOrder;
+  const orderedSections = getCaseSections(project).map((item) => item.id);
   return (
     <div className="case-shell">
       <ProjectNavigation locale={locale} project={project} next={next} />
@@ -218,7 +218,7 @@ export default function ProjectCaseStudy({
                 key={id}
               >
                 <div className="eyebrow">
-                  08 / {pt ? "DECISÕES DE ENGENHARIA" : "ENGINEERING DECISIONS"}
+                  {caseSectionNumber(project, "decisions")} / {pt ? "DECISÕES DE ENGENHARIA" : "ENGINEERING DECISIONS"}
                 </div>
                 <h2>
                   {pt ? "Decisões de engenharia" : "Engineering decisions"}
@@ -261,7 +261,7 @@ export default function ProjectCaseStudy({
                 key={id}
               >
                 <div className="eyebrow">
-                  10 / {pt ? "STACK TECNOLÓGICA" : "TECHNOLOGY STACK"}
+                  {caseSectionNumber(project, "stack")} / {pt ? "STACK TECNOLÓGICA" : "TECHNOLOGY STACK"}
                 </div>
                 <h2>{pt ? "Stack tecnológica" : "Technology stack"}</h2>
                 <div className="stack-list">
@@ -285,7 +285,7 @@ export default function ProjectCaseStudy({
                 key={id}
               >
                 <div className="eyebrow">
-                  11 / {project.slug === "ai-fraud-detection"
+                  {caseSectionNumber(project, "resources")} / {project.slug === "ai-fraud-detection"
                     ? pt
                       ? "ACESSO E PROPRIEDADE"
                       : "ACCESS & OWNERSHIP"
@@ -349,7 +349,7 @@ export default function ProjectCaseStudy({
           return (
             <section className="case-section editorial" id={id} key={id}>
               <div className="eyebrow">
-                {sectionLabels[id as keyof typeof sectionLabels]}
+                {caseSectionNumber(project, id)} / {caseSectionLabel(project, id, locale)}
               </div>
               <h2>{copy(item.title, locale)}</h2>
               <p>{copy(item.body, locale)}</p>
@@ -358,7 +358,7 @@ export default function ProjectCaseStudy({
         })}
         <section className="case-section case-next">
           <div className="eyebrow">
-            12 / {pt ? "PRÓXIMO PROJETO" : "NEXT PROJECT"}
+            {String(getCaseSections(project).length + 1).padStart(2, "0")} / {pt ? "PRÓXIMO PROJETO" : "NEXT PROJECT"}
           </div>
           {next ? (
             <Link href={`/${locale}/work/${next.slug}`}>

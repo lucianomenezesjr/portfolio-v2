@@ -1,45 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import type { Locale, Project } from "../../lib/projects/types";
-
-const baseIds = [
-  "overview",
-  "context",
-  "solution",
-  "architecture",
-  "use-cases",
-  "contribution",
-  "decisions",
-  "challenges",
-  "stack",
-  "resources",
-];
-const baseLabels = {
-  pt: [
-    "Visão geral",
-    "Contexto e problema",
-    "Solução desenvolvida",
-    "Arquitetura do sistema",
-    "Casos de uso",
-    "Minha contribuição",
-    "Decisões de engenharia",
-    "Desafios e aprendizados",
-    "Stack tecnológica",
-    "Recursos do projeto",
-  ],
-  en: [
-    "Overview",
-    "Context & problem",
-    "Developed solution",
-    "System architecture",
-    "Use cases",
-    "My contribution",
-    "Engineering decisions",
-    "Challenges & learnings",
-    "Technology stack",
-    "Project resources",
-  ],
-};
+import { getCaseSections } from "../../lib/projects/section-config";
 
 export default function ProjectNavigation({
   locale,
@@ -50,70 +12,7 @@ export default function ProjectNavigation({
   project: Project;
   next?: Project;
 }) {
-  const isFraud = project.slug === "ai-fraud-detection";
-  const isUni = project.slug === "unisenai";
-  const ids = isFraud
-    ? [
-        "overview",
-        "context",
-        "solution",
-        "architecture",
-        "detection-engine",
-        "data-pipeline",
-        "graph-intelligence",
-        "ai",
-        "use-cases",
-        "contribution",
-        "decisions",
-        "validation",
-        "challenges",
-        "stack",
-        "resources",
-      ]
-    : isUni ? ["overview", "context", "solution", "ecosystem", "architecture", "use-cases", "identity", "data-architecture", "governance", "contribution", "decisions", "validation", "stack", "resources"] : baseIds;
-  const labels = isFraud
-    ? {
-        pt: [
-          "Visão geral",
-          "Contexto e problema",
-          "Solução desenvolvida",
-          "Arquitetura do sistema",
-          "Motor de detecção",
-          "Pipeline de dados",
-          "Graph intelligence",
-          "IA assistiva",
-          "Casos de uso",
-          "Minha contribuição",
-          "Decisões de engenharia",
-          "Validação e resultados",
-          "Desafios e aprendizados",
-          "Stack tecnológica",
-          "Acesso e propriedade",
-        ],
-        en: [
-          "Overview",
-          "Context & problem",
-          "Developed solution",
-          "System architecture",
-          "Detection engine",
-          "Data pipeline",
-          "Graph intelligence",
-          "Assistive AI",
-          "Use cases",
-          "My contribution",
-          "Engineering decisions",
-          "Validation & results",
-          "Challenges & learnings",
-          "Technology stack",
-          "Access & ownership",
-        ],
-      }
-    : isUni
-      ? {
-          pt: ["Visão geral", "Contexto e problema", "Visão de produto", "Ecossistema do produto", "Arquitetura do sistema", "Casos de uso", "Identidade e acesso", "Arquitetura de dados", "Governança do produto", "Papel documentado", "Decisões de engenharia", "Validação e resultados", "Stack tecnológica", "Recursos do projeto"],
-          en: ["Overview", "Context & problem", "Product vision", "Product ecosystem", "System architecture", "Use cases", "Identity & access", "Data architecture", "Product governance", "Documented role", "Engineering decisions", "Validation & results", "Technology stack", "Project resources"],
-        }
-      : baseLabels;
+  const sections = getCaseSections(project);
   const [active, setActive] = useState("overview");
   const [theme, setTheme] = useState("dark");
   useEffect(() => {
@@ -123,7 +22,7 @@ export default function ProjectNavigation({
     const update = () => {
       const marker = window.innerHeight * 0.3;
       let current = "overview";
-      for (const id of ids) {
+      for (const { id } of sections) {
         const el = document.getElementById(id);
         if (el && el.getBoundingClientRect().top <= marker) current = id;
       }
@@ -132,7 +31,7 @@ export default function ProjectNavigation({
     update();
     window.addEventListener("scroll", update, { passive: true });
     return () => window.removeEventListener("scroll", update);
-  }, []);
+  }, [sections]);
   const other = locale === "pt" ? "en" : "pt";
   function toggleTheme() {
     const nextTheme = theme === "dark" ? "light" : "dark";
@@ -167,11 +66,13 @@ export default function ProjectNavigation({
       <nav
         aria-label={locale === "pt" ? "Índice do estudo" : "Case study index"}
       >
-        {ids.map((id, index) => (
+      {sections.map((section, index) => (
+        (() => { const id = section.id; return (
           <a key={id} href={`#${id}`} className={active === id ? "active" : ""}>
             <span>{String(index + 1).padStart(2, "0")}</span>
-            {labels[locale][index]}
+            {section.label[locale]}
           </a>
+        ); })()
         ))}
       </nav>
       {next && (

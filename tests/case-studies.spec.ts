@@ -22,9 +22,11 @@ for (const slug of ["ai-fraud-detection", "unisenai", "fieldops"]) {
     expect(
       await page.locator(".architecture-text-node").count(),
     ).toBeGreaterThan(2);
-    await expect(
-      page.locator('select[aria-label="Selecionar caso de uso"]'),
-    ).toBeVisible();
+    const picker = page.locator(".case-picker-trigger");
+    await expect(picker).toBeVisible();
+    await picker.click();
+    await expect(page.getByRole("listbox")).toBeVisible();
+    await page.keyboard.press("Escape");
     expect(await page.locator(".step-list button").count()).toBeGreaterThan(2);
     await page.getByRole("button", { name: "Próxima →" }).click();
     await expect(page.locator(".step-detail h3")).toBeVisible();
