@@ -1,0 +1,2 @@
+# GlobeSystem
+Current: procedural latitude/longitude lines, marker at approximate city center (-23.50,-47.46), automatic rotation, OrbitControls, locate/reset, pause, capped DPR, intersection observer, SVG fallback. Pending: Natural Earth verified coastlines, geographic marker label and visibility, drag pauses auto-spin, keyboard controls, context loss and reduced-motion tests. Targets: 60 FPS desktop, 30+ mobile; measure before claiming. No private address.
