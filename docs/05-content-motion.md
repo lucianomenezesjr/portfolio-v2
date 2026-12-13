@@ -1,2 +1,0 @@
-# Content and motion
-For each project verify repository, problem, role, architecture, tradeoffs, challenges and outcomes. AI Fraud Detection, UniSENAI, FieldOps selected; Gepeto experimental. Never invent metrics. Current V1.0 uses evidence-led HTML/CSS case studies and interactive architecture/use-case explorers. Project Films remain preserved in `motion/` for V1.1 and are not required for publication. Capture actual interfaces with Playwright, redact secrets and private records. No fake production status.

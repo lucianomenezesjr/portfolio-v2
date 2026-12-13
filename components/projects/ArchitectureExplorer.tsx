@@ -181,6 +181,45 @@ export default function ArchitectureExplorer({
                 {item.technology ? ` · ${item.technology}` : ""}
               </p>
               <p>{copy(item.responsibility, locale)}</p>
+              {item.details && (
+                <p className="inspector-detail">{copy(item.details, locale)}</p>
+              )}
+              {(item.inputs || item.outputs || item.dependencies) && (
+                <div className="inspector-facts">
+                  {item.inputs && (
+                    <div>
+                      <strong>{locale === "pt" ? "Entradas" : "Inputs"}</strong>
+                      <span>
+                        {item.inputs
+                          .map((value) => copy(value, locale))
+                          .join(" · ")}
+                      </span>
+                    </div>
+                  )}
+                  {item.outputs && (
+                    <div>
+                      <strong>{locale === "pt" ? "Saídas" : "Outputs"}</strong>
+                      <span>
+                        {item.outputs
+                          .map((value) => copy(value, locale))
+                          .join(" · ")}
+                      </span>
+                    </div>
+                  )}
+                  {item.dependencies && (
+                    <div>
+                      <strong>
+                        {locale === "pt" ? "Dependências" : "Dependencies"}
+                      </strong>
+                      <span>
+                        {item.dependencies
+                          .map((value) => copy(value, locale))
+                          .join(" · ")}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              )}
             </>
           ) : (
             <p>{locale === "pt" ? "Selecione um nó." : "Select a node."}</p>

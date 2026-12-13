@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import type { Locale, Project } from "../../lib/projects/types";
 
-const ids = [
+const baseIds = [
   "overview",
   "context",
   "solution",
@@ -14,7 +14,7 @@ const ids = [
   "stack",
   "resources",
 ];
-const labels = {
+const baseLabels = {
   pt: [
     "Visão geral",
     "Contexto e problema",
@@ -50,6 +50,64 @@ export default function ProjectNavigation({
   project: Project;
   next?: Project;
 }) {
+  const isFraud = project.slug === "ai-fraud-detection";
+  const ids = isFraud
+    ? [
+        "overview",
+        "context",
+        "solution",
+        "architecture",
+        "detection-engine",
+        "data-pipeline",
+        "graph-intelligence",
+        "ai",
+        "use-cases",
+        "contribution",
+        "decisions",
+        "validation",
+        "challenges",
+        "stack",
+        "resources",
+      ]
+    : baseIds;
+  const labels = isFraud
+    ? {
+        pt: [
+          "Visão geral",
+          "Contexto e problema",
+          "Solução desenvolvida",
+          "Arquitetura do sistema",
+          "Motor de detecção",
+          "Pipeline de dados",
+          "Graph intelligence",
+          "IA assistiva",
+          "Casos de uso",
+          "Minha contribuição",
+          "Decisões de engenharia",
+          "Validação e resultados",
+          "Desafios e aprendizados",
+          "Stack tecnológica",
+          "Recursos do projeto",
+        ],
+        en: [
+          "Overview",
+          "Context & problem",
+          "Developed solution",
+          "System architecture",
+          "Detection engine",
+          "Data pipeline",
+          "Graph intelligence",
+          "Assistive AI",
+          "Use cases",
+          "My contribution",
+          "Engineering decisions",
+          "Validation & results",
+          "Challenges & learnings",
+          "Technology stack",
+          "Project resources",
+        ],
+      }
+    : baseLabels;
   const [active, setActive] = useState("overview");
   const [theme, setTheme] = useState("dark");
   useEffect(() => {

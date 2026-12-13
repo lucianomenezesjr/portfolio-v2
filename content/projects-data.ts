@@ -29,32 +29,32 @@ export const projects: Project[] = [
         label: "FastAPI",
         group: l("Backend", "Backend"),
         note: l(
-          "API HTTP e contratos operacionais.",
-          "HTTP API and operational contracts.",
+          "API protegida por Bearer para catálogo, execuções, incidentes, evidências, caminhos de grafo e análises opcionais.",
+          "Bearer-protected API for catalog, executions, incidents, evidence, graph paths and optional analyses.",
         ),
       },
       {
         label: "PostgreSQL",
         group: l("Dados", "Data"),
         note: l(
-          "Persistência operacional local.",
-          "Local operational persistence.",
+          "Armazena execuções, incidentes, evidências, análises e estado do grafo no perfil operacional local.",
+          "Stores executions, incidents, evidence, analyses and graph state in the local operational profile.",
         ),
       },
       {
         label: "React + Vite",
         group: l("Frontend", "Frontend"),
         note: l(
-          "Monitor, evidências e Graph Explorer.",
-          "Monitor, evidence and Graph Explorer.",
+          "Interface Vite para monitorar incidentes, abrir evidências e consultar caminhos de 1–3 saltos.",
+          "Vite interface for monitoring incidents, opening evidence and querying 1–3 hop paths.",
         ),
       },
       {
         label: "NetworkX",
         group: l("Análise", "Analysis"),
         note: l(
-          "Análise de relações e anéis no código verificado.",
-          "Relationship and ring analysis in verified code.",
+          "Isola componentes conexos, ranqueia centralidade de grau e classifica papéis dentro do subgrafo.",
+          "Isolates connected components, ranks degree centrality and classifies roles inside the subgraph.",
         ),
       },
     ],
@@ -238,9 +238,26 @@ export const projects: Project[] = [
             type: l("Regra determinística", "Deterministic rule"),
             technology: "Detection module",
             responsibility: l(
-              "Detecta o cenário RF01 conforme regras implementadas.",
-              "Detects RF01 according to implemented rules.",
+              "Procura rajadas de pequenas autorizações no mesmo contexto de estabelecimento, cartão, dispositivo e IP; o contrato de cenário espera alerta RF01.",
+              "Looks for bursts of small authorizations sharing merchant, card, device and IP context; the scenario contract expects an RF01 alert.",
             ),
+            details: l(
+              "Regra determinística separada da análise assistida. Dados sintéticos permanecem identificados pelo cenário.",
+              "Deterministic rule kept separate from assisted analysis. Synthetic data remains identified by scenario.",
+            ),
+            inputs: [
+              l("transações de cartão", "card transactions"),
+              l("cenário CARD_TESTING_001", "CARD_TESTING_001 scenario"),
+            ],
+            outputs: [
+              l("detecção e incidente RF01", "RF01 detection and incident"),
+            ],
+            dependencies: [
+              l("catálogo de regras", "rule catalog"),
+              l("quality gate B05", "B05 quality gate"),
+            ],
+            status: "implemented",
+            relatedUseCases: ["CASE-UC02"],
             references: ["case-readme"],
             level: "components",
             position: { x: 40, y: 100 },
@@ -251,9 +268,26 @@ export const projects: Project[] = [
             type: l("Regra determinística", "Deterministic rule"),
             technology: "Detection module",
             responsibility: l(
-              "Detecta o cenário RF03 conforme regras implementadas.",
-              "Detects RF03 according to implemented rules.",
+              "Avalia pulverização de Pix a partir de uma origem para múltiplas chaves em janela controlada; o contrato de cenário espera alerta RF03.",
+              "Evaluates Pix dispersion from one origin to multiple keys within a controlled window; the scenario contract expects an RF03 alert.",
             ),
+            details: l(
+              "A regra opera sobre o contrato canônico de Pix e mantém a decisão determinística antes de qualquer chamada ao Gemini.",
+              "The rule operates on the canonical Pix contract and keeps the decision deterministic before any Gemini call.",
+            ),
+            inputs: [
+              l("eventos Pix", "Pix events"),
+              l("cenário PIX_SMURFING_001", "PIX_SMURFING_001 scenario"),
+            ],
+            outputs: [
+              l("detecção e incidente RF03", "RF03 detection and incident"),
+            ],
+            dependencies: [
+              l("staging Pix", "Pix staging"),
+              l("quality gate B05", "B05 quality gate"),
+            ],
+            status: "implemented",
+            relatedUseCases: ["CASE-UC03"],
             references: ["case-readme"],
             level: "components",
             position: { x: 40, y: 280 },
@@ -266,6 +300,15 @@ export const projects: Project[] = [
               "Relaciona incidentes e evidências para revisão.",
               "Relates incidents and evidence for review.",
             ),
+            inputs: [
+              l("resultado de detecção", "detection result"),
+              l("metadados da execução", "execution metadata"),
+            ],
+            outputs: [
+              l("evidência persistida", "persisted evidence"),
+              l("trilha do incidente", "incident trail"),
+            ],
+            status: "implemented",
             references: ["case-api"],
             level: "components",
             position: { x: 390, y: 100 },
@@ -279,6 +322,21 @@ export const projects: Project[] = [
               "Explora caminhos de 1 a 3 saltos e relações entre entidades.",
               "Explores 1–3 hop paths and relationships between entities.",
             ),
+            details: l(
+              "O módulo de anéis usa componentes conexos com mínimo configurável, centralidade de grau e IDs canônicos por tipo de entidade.",
+              "The ring module uses connected components with a configurable minimum, degree centrality and canonical IDs by entity type.",
+            ),
+            inputs: [
+              l("subgrafo de entidades", "entity subgraph"),
+              l("max_hops ≤ 3 na API", "max_hops ≤ 3 in API"),
+            ],
+            outputs: [l("caminhos, pivô e anéis", "paths, pivot and rings")],
+            dependencies: [
+              l("NetworkX", "NetworkX"),
+              l("IDs canônicos", "canonical IDs"),
+            ],
+            status: "implemented",
+            relatedUseCases: ["CASE-UC01", "CASE-UC04"],
             references: ["case-api", "case-graph"],
             level: "components",
             position: { x: 390, y: 280 },
@@ -291,6 +349,23 @@ export const projects: Project[] = [
               "Documentada como dependente de configuração explícita; não é fallback do runtime.",
               "Documented as requiring explicit configuration; it is not a runtime fallback.",
             ),
+            details: l(
+              "O cliente sanitiza campos sensíveis, limita texto, exige JSON com summary/signals/confidence/gaps/recommendations/references e persiste cada análise validada.",
+              "The client sanitizes sensitive fields, bounds text, requires JSON with summary/signals/confidence/gaps/recommendations/references and persists each validated analysis.",
+            ),
+            inputs: [
+              l("incidente agregado", "aggregated incident"),
+              l("evidências e grafo", "evidence and graph"),
+            ],
+            outputs: [
+              l("análise assistida versionada", "versioned assisted analysis"),
+            ],
+            dependencies: [
+              l("GEMINI_API_KEY + modelo", "GEMINI_API_KEY + model"),
+              l("schema de resposta", "response schema"),
+            ],
+            status: "optional",
+            relatedUseCases: ["CASE-UC04"],
             references: ["case-api"],
             level: "components",
             position: { x: 740, y: 190 },
@@ -450,16 +525,61 @@ export const projects: Project[] = [
         references: ["case-readme"],
       },
       {
+        id: "solution",
+        title: l("Solução desenvolvida", "Developed solution"),
+        body: l(
+          "O MVP separa o fluxo em catálogo e execução, detecção determinística, persistência operacional, evidências, investigação por grafo e análise assistida opcional. A interface consulta contratos da API; não carrega uma lista fixa de incidentes ou regras.",
+          "The MVP separates catalog and execution, deterministic detection, operational persistence, evidence, graph investigation and optional assisted analysis. The interface consumes API contracts instead of embedding a fixed list of incidents or rules.",
+        ),
+        references: ["case-api", "case-readme"],
+      },
+      {
+        id: "detection-engine",
+        title: l("Motor de detecção", "Detection engine"),
+        body: l(
+          "RF01 cobre Card Testing e RF03 cobre Pix Smurfing. Os cenários CARD_TESTING_001 e PIX_SMURFING_001 definem entradas controladas, regra-alvo e expectativa de alerta; o baseline NORMAL explicita o comportamento negativo. O quality gate B05 bloqueia as etapas posteriores quando falha.",
+          "RF01 covers Card Testing and RF03 covers Pix Smurfing. CARD_TESTING_001 and PIX_SMURFING_001 define controlled inputs, target rule and alert expectation; the NORMAL baseline makes the negative behavior explicit. Quality gate B05 blocks later stages when it fails.",
+        ),
+        references: ["case-api", "case-readme"],
+      },
+      {
+        id: "data-pipeline",
+        title: l("Pipeline de dados", "Data pipeline"),
+        body: l(
+          "A execução recebe um contrato com tipo, regras e idempotency key; valida o catálogo, registra o run e processa de forma assíncrona. Após o gate, os resultados alimentam incidentes e evidências no PostgreSQL local. Fixtures sintéticas são carregadas deliberadamente e permanecem marcadas por scenario_id.",
+          "An execution receives a contract with type, rules and idempotency key; validates the catalog, records the run and processes asynchronously. After the gate, results feed incidents and evidence in local PostgreSQL. Synthetic fixtures are loaded deliberately and remain marked by scenario_id.",
+        ),
+        references: ["case-api", "case-compose"],
+      },
+      {
+        id: "graph-intelligence",
+        title: l("Graph intelligence", "Graph intelligence"),
+        body: l(
+          "O Graph Explorer trabalha com IDs canônicos por tipo de entidade e limita a consulta da API a até três saltos. O módulo NetworkX isola componentes conexos, ranqueia centralidade de grau e identifica pivôs, contas vítima, mulas e infraestrutura dentro de subgrafos elegíveis.",
+          "Graph Explorer works with canonical IDs by entity type and limits API queries to up to three hops. The NetworkX module isolates connected components, ranks degree centrality and identifies pivots, victim accounts, mules and infrastructure inside eligible subgraphs.",
+        ),
+        references: ["case-graph", "case-api"],
+      },
+      {
+        id: "ai",
+        title: l("IA assistiva e análise", "Assistive AI and analysis"),
+        body: l(
+          "Gemini não decide RF01/RF03. Quando configurado, recebe somente um payload agregado e sanitizado de incidente, evidências e grafo; a resposta precisa cumprir um schema JSON, ter confidence entre 0 e 1 e passar por redaction antes de ser persistida. Sem configuração explícita, a API retorna GEMINI_NOT_CONFIGURED.",
+          "Gemini does not decide RF01/RF03. When configured, it receives only a sanitized, aggregated payload of incident, evidence and graph; the response must satisfy a JSON schema, keep confidence between 0 and 1 and pass redaction before persistence. Without explicit configuration, the API returns GEMINI_NOT_CONFIGURED.",
+        ),
+        references: ["case-api"],
+      },
+      {
         id: "contribution",
         title: l("Minha contribuição", "My contribution"),
         body: l(
-          "O histórico registra participação em implementação, testes, bootstrap local e documentação do MVP, em um contexto de desenvolvimento coletivo.",
-          "The history records participation in implementation, tests, local bootstrap and MVP documentation within a collective development context.",
+          "Implementei e refinei a API de execuções e incidentes, o bootstrap local com PostgreSQL/Compose, contratos de detecção e a documentação do fluxo. Também contribuí com testes de integração para idempotência, cancelamento resiliente, quality gate, RF01/RF03, caminhos de grafo e fronteiras de segurança. O produto foi desenvolvido em equipe; esta atribuição cobre apenas as áreas confirmadas no histórico e nos arquivos do projeto.",
+          "I implemented and refined the execution and incident API, the local PostgreSQL/Compose bootstrap, detection contracts and flow documentation. I also contributed integration tests for idempotency, resilient cancellation, quality gate, RF01/RF03, graph paths and security boundaries. The product was developed by a team; this attribution covers only areas confirmed by project history and files.",
         ),
         references: ["case-readme"],
       },
       {
-        id: "results",
+        id: "validation",
         title: l("Resultados verificáveis", "Verifiable results"),
         body: l(
           "O runtime local documenta incidentes, evidências, execuções e exploração de grafos. Não há evidência suficiente para afirmar volume, precisão ou impacto em produção.",

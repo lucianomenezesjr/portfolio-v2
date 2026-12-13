@@ -18,6 +18,11 @@ export type ArchitectureNode = {
   technology?: string;
   responsibility: Localized;
   details?: Localized;
+  inputs?: Localized[];
+  outputs?: Localized[];
+  dependencies?: Localized[];
+  status?: "implemented" | "optional" | "future" | "reference";
+  relatedUseCases?: string[];
   references: string[];
   level: ArchitectureLevel;
   position: { x: number; y: number };

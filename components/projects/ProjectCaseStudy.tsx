@@ -52,6 +52,22 @@ const sectionOrder = [
   "stack",
   "resources",
 ];
+const fraudSectionOrder = [
+  "context",
+  "solution",
+  "architecture",
+  "detection-engine",
+  "data-pipeline",
+  "graph-intelligence",
+  "ai",
+  "use-cases",
+  "contribution",
+  "decisions",
+  "validation",
+  "challenges",
+  "stack",
+  "resources",
+];
 
 export default function ProjectCaseStudy({
   project,
@@ -75,7 +91,18 @@ export default function ProjectCaseStudy({
     challenges: pt
       ? "09 / DESAFIOS E APRENDIZADOS"
       : "09 / CHALLENGES & LEARNINGS",
+    "detection-engine": pt ? "05 / MOTOR DE DETECÇÃO" : "05 / DETECTION ENGINE",
+    "data-pipeline": pt ? "06 / PIPELINE DE DADOS" : "06 / DATA PIPELINE",
+    "graph-intelligence": pt
+      ? "07 / GRAPH INTELLIGENCE"
+      : "07 / GRAPH INTELLIGENCE",
+    ai: pt ? "08 / IA ASSISTIVA" : "08 / ASSISTIVE AI",
+    validation: pt
+      ? "12 / VALIDAÇÃO E RESULTADOS"
+      : "12 / VALIDATION & RESULTS",
   };
+  const orderedSections =
+    project.slug === "ai-fraud-detection" ? fraudSectionOrder : sectionOrder;
   return (
     <div className="case-shell">
       <ProjectNavigation locale={locale} project={project} next={next} />
@@ -128,7 +155,7 @@ export default function ProjectCaseStudy({
             </div>
           </div>
         </section>
-        {sectionOrder.map((id) => {
+        {orderedSections.map((id) => {
           if (id === "architecture")
             return (
               <ArchitectureExplorer
