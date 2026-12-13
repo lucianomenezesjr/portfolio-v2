@@ -51,6 +51,7 @@ export default function ProjectNavigation({
   next?: Project;
 }) {
   const isFraud = project.slug === "ai-fraud-detection";
+  const isUni = project.slug === "unisenai";
   const ids = isFraud
     ? [
         "overview",
@@ -69,7 +70,7 @@ export default function ProjectNavigation({
         "stack",
         "resources",
       ]
-    : baseIds;
+    : isUni ? ["overview", "context", "solution", "ecosystem", "architecture", "use-cases", "identity", "data-architecture", "governance", "contribution", "decisions", "validation", "stack", "resources"] : baseIds;
   const labels = isFraud
     ? {
         pt: [
@@ -107,7 +108,12 @@ export default function ProjectNavigation({
           "Access & ownership",
         ],
       }
-    : baseLabels;
+    : isUni
+      ? {
+          pt: ["Visão geral", "Contexto e problema", "Visão de produto", "Ecossistema do produto", "Arquitetura do sistema", "Casos de uso", "Identidade e acesso", "Arquitetura de dados", "Governança do produto", "Papel documentado", "Decisões de engenharia", "Validação e resultados", "Stack tecnológica", "Recursos do projeto"],
+          en: ["Overview", "Context & problem", "Product vision", "Product ecosystem", "System architecture", "Use cases", "Identity & access", "Data architecture", "Product governance", "Documented role", "Engineering decisions", "Validation & results", "Technology stack", "Project resources"],
+        }
+      : baseLabels;
   const [active, setActive] = useState("overview");
   const [theme, setTheme] = useState("dark");
   useEffect(() => {

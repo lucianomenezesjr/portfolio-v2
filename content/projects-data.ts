@@ -670,6 +670,12 @@ export const projects: Project[] = [
         path: "/home/lucianojr/Documents/plataforma-digital/plataforma-database/README.md",
         kind: "readme",
       },
+      {
+        id: "uni-quality",
+        label: "Quality README",
+        path: "/home/lucianojr/Documents/plataforma-digital/plataforma-quality/README.md",
+        kind: "readme",
+      },
     ],
     architecture: {
       context: {
@@ -938,6 +944,65 @@ export const projects: Project[] = [
           },
         ],
       },
+      {
+        id: "UNI-UC06",
+        title: l("Registrar e acompanhar projeto integrador", "Register and follow an integrative project"),
+        objective: l("Organizar proposta, equipe, avaliação e entregáveis em um ciclo acadêmico.", "Organize proposal, team, evaluation and deliverables in an academic cycle."),
+        actor: l("Estudante e docente", "Student and faculty"),
+        preconditions: [l("Vínculo acadêmico e período de participação disponíveis.", "Academic link and participation period are available.")],
+        trigger: l("Uma equipe submete uma proposta.", "A team submits a proposal."),
+        outcome: l("A coordenação acompanha o ciclo e seus registros.", "Coordination follows the lifecycle and its records."),
+        references: ["uni-backend", "uni-db"],
+        steps: [
+          { id: "uni-uc02-1", label: l("Submeter proposta", "Submit proposal"), description: l("A proposta é registrada no domínio academic_pi.", "The proposal is registered in the academic_pi domain."), components: ["uni-academic"], kind: "input" },
+          { id: "uni-uc02-2", label: l("Formar equipe", "Form team"), description: l("Participantes e vínculo acadêmico são associados ao projeto.", "Participants and academic links are associated with the project."), components: ["uni-academic", "uni-auth"], kind: "process" },
+          { id: "uni-uc02-3", label: l("Avaliar e entregar", "Evaluate and deliver"), description: l("Bancas, notas e entregáveis fecham o ciclo documentado.", "Boards, grades and deliverables close the documented lifecycle."), components: ["uni-academic", "uni-database"], kind: "output" },
+        ],
+      },
+      {
+        id: "UNI-UC07",
+        title: l("Descobrir uma iniciativa pública", "Discover a public initiative"),
+        objective: l("Permitir que comunidade e parceiros encontrem projetos publicados.", "Allow community and partners to find published projects."),
+        actor: l("Comunidade ou parceiro", "Community member or partner"),
+        preconditions: [l("Metadados de catálogo foram publicados.", "Catalog metadata has been published.")],
+        trigger: l("Uma pessoa consulta o portal público.", "A person visits the public portal."),
+        outcome: l("A iniciativa é apresentada com seu contexto e impacto disponível.", "The initiative is presented with available context and impact."),
+        references: ["uni-frontend", "uni-backend"],
+        steps: [
+          { id: "uni-uc03-1", label: l("Consultar catálogo", "Browse catalog"), description: l("O frontend entrega a experiência pública.", "The frontend delivers the public experience."), components: ["uni-frontend-app", "uni-portal"], kind: "input" },
+          { id: "uni-uc03-2", label: l("Selecionar iniciativa", "Select initiative"), description: l("O portal apresenta metadados permitidos para descoberta.", "The portal presents metadata allowed for discovery."), components: ["uni-portal"], kind: "output" },
+        ],
+      },
+      {
+        id: "UNI-UC08",
+        title: l("Aplicar a uma oportunidade de extensão", "Apply to an extension opportunity"),
+        objective: l("Conectar oportunidade, inscrição, atividade e certificação.", "Connect opportunity, application, activity and certification."),
+        actor: l("Participante de extensão", "Extension participant"),
+        preconditions: [l("Uma oportunidade está disponível para inscrição.", "An opportunity is available for application.")],
+        trigger: l("O participante envia uma inscrição.", "The participant submits an application."),
+        outcome: l("A atividade e as horas podem ser acompanhadas até o certificado.", "Activity and hours can be followed through certification."),
+        references: ["uni-backend", "uni-db"],
+        steps: [
+          { id: "uni-uc04-1", label: l("Escolher oportunidade", "Choose opportunity"), description: l("O catálogo de extensão lista a oportunidade.", "The extension catalog lists the opportunity."), components: ["uni-extension", "uni-frontend-app"], kind: "input" },
+          { id: "uni-uc04-2", label: l("Registrar participação", "Record participation"), description: l("A inscrição e as atividades são persistidas no domínio extension.", "Application and activities are persisted in the extension domain."), components: ["uni-extension", "uni-database"], kind: "persist" },
+          { id: "uni-uc04-3", label: l("Emitir certificado", "Issue certificate"), description: l("Horas concluídas habilitam o registro de certificado conforme as regras do produto.", "Completed hours enable certificate recording according to product rules."), components: ["uni-extension"], kind: "output" },
+        ],
+      },
+      {
+        id: "UNI-UC05",
+        title: l("Autorizar uma operação de coordenação", "Authorize a coordination operation"),
+        objective: l("Proteger rotas e dados institucionais por papel e permissão.", "Protect institutional routes and data by role and permission."),
+        actor: l("Coordenação", "Coordination"),
+        preconditions: [l("Usuário autenticado e política de rota disponível.", "User is authenticated and route policy is available.")],
+        trigger: l("Uma operação protegida é solicitada.", "A protected operation is requested."),
+        outcome: l("A operação recebe autorização ou uma resposta 401/403/503 explícita.", "The operation receives authorization or an explicit 401/403/503 response."),
+        references: ["uni-backend", "uni-db"],
+        steps: [
+          { id: "uni-uc05-1", label: l("Validar token", "Validate token"), description: l("A sessão fornece o sujeito autenticado.", "The session provides the authenticated subject."), components: ["uni-auth"], kind: "input" },
+          { id: "uni-uc05-2", label: l("Resolver política", "Resolve policy"), description: l("O catálogo de rotas verifica papel, permissão e escopo.", "The route catalog checks role, permission and scope."), components: ["uni-auth"], kind: "decision" },
+          { id: "uni-uc05-3", label: l("Executar operação", "Execute operation"), description: l("O módulo de domínio só processa a chamada autorizada.", "The domain module processes only the authorized call."), components: ["uni-academic", "uni-extension"], kind: "output" },
+        ],
+      },
     ],
     decisions: [
       {
@@ -978,6 +1043,55 @@ export const projects: Project[] = [
         references: ["uni-db"],
       },
     ],
+    productExplorer: [
+      {
+        id: "ecosystem",
+        title: l("Mapa do ecossistema", "Ecosystem map"),
+        description: l("Módulos confirmados no escopo atual e suas relações de produto.", "Modules confirmed in the current scope and their product relationships."),
+        items: [
+          { id: "identity", label: l("Identidade", "Identity"), type: l("Fundação", "Foundation"), responsibility: l("Mantém identidade, sessão e autorização para experiências protegidas.", "Owns identity, sessions and authorization for protected experiences."), details: l("A autenticação JWT é condicional no bootstrap; o contrato de identidade é separado da regra de domínio.", "JWT authentication is conditional in the bootstrap; the identity contract is separated from domain rules."), actors: [l("Estudante", "Student"), l("Docente", "Faculty")], outputs: [l("Sessão", "Session")], status: "implemented" },
+          { id: "academic", label: l("Projetos Integradores", "Integrative Projects"), type: l("Domínio acadêmico", "Academic domain"), responsibility: l("Coordena propostas, equipes, bancas, avaliações e entregáveis.", "Coordinates proposals, teams, boards, evaluations and deliverables."), details: l("O domínio academic_pi concentra o ciclo acadêmico e seus vínculos institucionais.", "The academic_pi domain owns the academic lifecycle and institutional links."), actors: [l("Estudante", "Student"), l("Coordenação", "Coordination")], inputs: [l("Proposta", "Proposal")], status: "implemented" },
+          { id: "extension", label: l("Extensão", "Extension"), type: l("Domínio acadêmico", "Academic domain"), responsibility: l("Organiza oportunidades, inscrições, atividades, horas e certificados.", "Organizes opportunities, applications, activities, hours and certificates."), details: l("As migrations V0012–V0016 tornam o fluxo rastreável.", "Migrations V0012–V0016 make the flow traceable."), actors: [l("Comunidade", "Community")], outputs: [l("Certificado", "Certificate")], status: "implemented" },
+          { id: "portal", label: l("Portal público", "Public portal"), type: l("Descoberta", "Discovery"), responsibility: l("Apresenta catálogo e impactos para comunidade e parceiros.", "Presents catalog and impact to community and partners."), details: l("A exposição pública é uma fronteira de produto, não acesso direto às tabelas internas.", "Public discovery is a product boundary, not direct access to internal tables."), actors: [l("Comunidade", "Community")], inputs: [l("Metadados publicados", "Published metadata")], status: "implemented" },
+          { id: "horizon", label: l("Horizonte 2027.1", "2027.1 horizon"), type: l("Futuro documentado", "Documented future"), responsibility: l("Agrupa itens fora do MVP confirmado.", "Groups items outside the confirmed MVP."), details: l("Visão de produto não é apresentada como capacidade entregue.", "Product vision is not presented as delivered capability."), status: "future" },
+        ],
+        connections: [{ from: "identity", to: "academic", label: l("acesso", "access") }, { from: "identity", to: "extension", label: l("acesso", "access") }, { from: "academic", to: "portal", label: l("publicação", "publication") }, { from: "extension", to: "portal", label: l("impacto", "impact") }],
+      },
+      {
+        id: "identity",
+        title: l("Fronteira de identidade e acesso", "Identity and access boundary"),
+        description: l("A sessão autentica; a política decide o que cada papel pode fazer.", "The session authenticates; policy decides what each role can do."),
+        items: [
+          { id: "subject", label: l("Sujeito autenticado", "Authenticated subject"), type: l("Sessão", "Session"), responsibility: l("Representa o usuário atual e seus claims de papel.", "Represents the current user and role claims."), details: l("O backend emite access token RS256 e persiste refresh tokens quando há datasource.", "The backend issues an RS256 access token and persists refresh tokens when a datasource is configured."), inputs: [l("Credenciais", "Credentials")], outputs: [l("Bearer token", "Bearer token")], status: "implemented" },
+          { id: "policy", label: l("Política RBAC", "RBAC policy"), type: l("Autorização", "Authorization"), responsibility: l("Aplica negação por padrão, papéis, permissões e escopos.", "Applies default deny, roles, permissions and scopes."), details: l("O catálogo de rotas define respostas 401/403/503.", "The route catalog defines 401/403/503 responses."), dependencies: [l("Roles", "Roles"), l("Permissions", "Permissions")], status: "implemented" },
+          { id: "protected", label: l("Módulo protegido", "Protected module"), type: l("Domínio", "Domain"), responsibility: l("Recebe chamadas autorizadas para academic_pi, extension e coordenação.", "Receives authorized calls for academic_pi, extension and coordination."), details: l("Fronteiras de módulo mantêm regras fora do componente shared.", "Module boundaries keep rules outside shared."), dependencies: [l("Política RBAC", "RBAC policy")], status: "implemented" },
+        ],
+        connections: [{ from: "subject", to: "policy", label: l("claims", "claims") }, { from: "policy", to: "protected", label: l("401 / 403", "401 / 403") }],
+      },
+      {
+        id: "data",
+        title: l("Arquitetura de dados", "Data architecture"),
+        description: l("Schemas de domínio isolam identidade, acadêmico, extensão e trilhas técnicas.", "Domain schemas isolate identity, academic, extension and technical trails."),
+        items: [
+          { id: "auth-data", label: l("auth", "auth"), type: l("Schema", "Schema"), responsibility: l("Usuários, identidades, sessões e recuperação.", "Users, identities, sessions and recovery."), details: l("V0003 e V0004 definem identidade acadêmica, sessão, expiração e revogação.", "V0003 and V0004 define academic identity, sessions, expiry and revocation."), outputs: [l("Identidade vinculada", "Linked identity")], status: "implemented" },
+          { id: "academic-data", label: l("academic_pi", "academic_pi"), type: l("Schema", "Schema"), responsibility: l("Projetos, participação, avaliações, impacto e entregáveis.", "Projects, participation, evaluations, impact and deliverables."), details: l("O domínio evolui por migrations incrementais desde V0008.", "The domain evolves through incremental migrations since V0008."), dependencies: [l("auth.user", "auth.user")], status: "implemented" },
+          { id: "extension-data", label: l("extension", "extension"), type: l("Schema", "Schema"), responsibility: l("Oportunidades, inscrições, atividades, horas e certificados.", "Opportunities, applications, activities, hours and certificates."), details: l("O domínio tem migrations próprias e seeds sintéticos.", "The domain has its own migrations and synthetic seeds."), dependencies: [l("auth.user", "auth.user")], status: "implemented" },
+          { id: "audit-data", label: l("audit", "audit"), type: l("Trilha técnica", "Technical trail"), responsibility: l("Registra eventos técnicos e auditoria institucional.", "Records technical events and institutional audit."), details: l("public.audit_event e institutional.audit_log explicitam propósitos distintos.", "public.audit_event and institutional.audit_log make distinct purposes explicit."), outputs: [l("Evidência operacional", "Operational evidence")], status: "implemented" },
+        ],
+        connections: [{ from: "auth-data", to: "academic-data", label: l("vínculo", "link") }, { from: "auth-data", to: "extension-data", label: l("vínculo", "link") }, { from: "academic-data", to: "audit-data", label: l("evento", "event") }],
+      },
+      {
+        id: "governance",
+        title: l("Governança do produto", "Product governance"),
+        description: l("A plataforma é organizada por visão, contratos, squads e gates de qualidade.", "The platform is organized by vision, contracts, squads and quality gates."),
+        items: [
+          { id: "vision", label: l("Visão e backlog", "Vision and backlog"), type: l("Produto", "Product"), responsibility: l("Traduz o problema institucional em escopo, prioridades e aceite.", "Translates the institutional problem into scope, priorities and acceptance."), details: l("A governança identifica Lead Product Owner / PO Coach e Product Owner, com plano MVP/V1.", "Governance identifies a Lead Product Owner / PO Coach and Product Owner, with an MVP/V1 plan."), actors: [l("Product Owner", "Product Owner")], outputs: [l("Backlog priorizado", "Prioritized backlog")], status: "documented" },
+          { id: "squads", label: l("Squads funcionais", "Functional squads"), type: l("Entrega", "Delivery"), responsibility: l("Distribuem backend, frontend, banco, cloud/devops e qualidade.", "Distribute backend, frontend, database, cloud/devops and quality."), details: l("A organização multi-repositório torna responsabilidades revisáveis.", "The multi-repository organization makes responsibilities reviewable."), actors: [l("Backend", "Backend"), l("Frontend", "Frontend")], status: "documented" },
+          { id: "contracts", label: l("Contratos e baseline", "Contracts and baseline"), type: l("Controle", "Control"), responsibility: l("Mantém OpenAPI 3.1, GitHub Flow e baseline por tag + SHA.", "Maintains OpenAPI 3.1, GitHub Flow and a tag + SHA baseline."), details: l("A tag ainda precisa ser publicada para habilitar o gate remoto de spec-compliance.", "The tag still needs publication to enable the remote spec-compliance gate."), dependencies: [l("Governança", "Governance")], status: "partial" },
+        ],
+        connections: [{ from: "vision", to: "squads", label: l("prioridade", "priority") }, { from: "squads", to: "contracts", label: l("entrega", "delivery") }],
+      },
+    ],
     sections: [
       {
         id: "context",
@@ -987,6 +1101,36 @@ export const projects: Project[] = [
           "The platform brings together Integrative Projects, University Extension, institutional identity and a public portal. Patrimônio, Carreira, Iniciação Científica and CPA/Ouvidoria are documented as future horizon, not confirmed MVP scope.",
         ),
         references: ["uni-governance"],
+      },
+      {
+        id: "solution",
+        title: l("Visão de produto", "Product vision"),
+        body: l("O produto não é apenas um CRUD acadêmico: cria uma superfície comum para organizar trabalho acadêmico, extensão e descoberta pública, mantendo fronteiras de domínio e de acesso. O valor está em tornar o ciclo legível para quem participa, coordena, publica e acompanha impacto.", "This is not just an academic CRUD: it creates a common surface for academic work, extension and public discovery while keeping domain and access boundaries. Its value is making the lifecycle legible to participants, coordinators, publishers and impact observers."),
+        references: ["uni-governance", "uni-backend", "uni-frontend"],
+      },
+      {
+        id: "identity",
+        title: l("Identidade e acesso", "Identity and access"),
+        body: l("O fluxo combina sessão JWT condicional, vínculo acadêmico, papéis, permissões e catálogo de rotas. A implementação documenta negação por padrão e respostas distintas para não autenticado, proibido e indisponibilidade de política; a baseline remota permanece explicitamente pendente.", "The flow combines conditional JWT sessions, academic linkage, roles, permissions and a route catalog. The implementation documents default deny and distinct responses for unauthenticated, forbidden and policy-unavailable states; the remote baseline remains explicitly pending."),
+        references: ["uni-backend", "uni-db"],
+      },
+      {
+        id: "data-architecture",
+        title: l("Arquitetura de dados", "Data architecture"),
+        body: l("Os schemas auth, academic_pi, extension, assets e institutional organizam o crescimento do produto. Migrations incrementais, seeds determinísticos e validação anti-PII permitem revisar a forma do banco sem expor dados pessoais ou afirmar maturidade operacional que a evidência não demonstra.", "The auth, academic_pi, extension, assets and institutional schemas organize product growth. Incremental migrations, deterministic seeds and anti-PII validation make the database shape reviewable without exposing personal data or claiming operational maturity not shown by evidence."),
+        references: ["uni-db"],
+      },
+      {
+        id: "governance",
+        title: l("Governança e limites", "Governance and limits"),
+        body: l("A governança combina liderança de produto, PO, squads funcionais, contratos OpenAPI, GitHub Flow e gates de qualidade. O material disponível comprova desenho, contratos e validações locais; não comprova publicação em produção, adoção, volume ou impacto quantitativo.", "Governance combines product leadership, PO, functional squads, OpenAPI contracts, GitHub Flow and quality gates. Available material proves design, contracts and local validations; it does not prove production publication, adoption, volume or quantitative impact."),
+        references: ["uni-governance", "uni-quality"],
+      },
+      {
+        id: "validation",
+        title: l("Validação, resultados e aprendizados", "Validation, results and learnings"),
+        body: l("A base verificável é composta por testes de backend, validação de migrations e seeds, contratos, qualidade e fluxo frontend. O principal aprendizado de engenharia é tratar fronteiras entre módulos, papéis, dados e equipes como parte do produto. Resultados de negócio ainda não são publicados como evidência.", "The verifiable base consists of backend tests, migration and seed validation, contracts, quality and frontend flows. The main engineering learning is treating boundaries between modules, roles, data and teams as part of the product. Business results are not published as evidence yet."),
+        references: ["uni-backend", "uni-db", "uni-quality"],
       },
       {
         id: "contribution",
