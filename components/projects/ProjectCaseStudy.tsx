@@ -276,13 +276,13 @@ export default function ProjectCaseStudy({
                 key={id}
               >
                 <div className="eyebrow">
-                  11 / {pt ? "RECURSOS DO PROJETO" : "PROJECT RESOURCES"}
+                  11 / {pt ? "ACESSO E PROPRIEDADE" : "ACCESS & OWNERSHIP"}
                 </div>
-                <h2>{pt ? "Recursos do projeto" : "Project resources"}</h2>
+                <h2>{pt ? "Acesso e propriedade" : "Access & ownership"}</h2>
                 <p>
                   {pt
-                    ? "Repositórios e documentação pública relacionados ao projeto."
-                    : "Public repositories and documentation related to the project."}
+                    ? "O código e o produto são proprietários da InovaNet e não são publicados como recurso deste portfólio."
+                    : "The code and product are proprietary to InovaNet and are not published as a portfolio resource."}
                 </p>
                 <div className="source-grid">
                   {(project.publicResources ?? []).map((resource) => (
@@ -301,13 +301,13 @@ export default function ProjectCaseStudy({
                     <div>
                       <strong>
                         {pt
-                          ? "Repositório não publicado nesta página"
-                          : "Repository not published on this page"}
+                          ? "Código proprietário — acesso restrito"
+                          : "Proprietary code — restricted access"}
                       </strong>
                       <span>
                         {pt
-                          ? "O estudo usa documentação local verificada."
-                          : "The study uses verified local documentation."}
+                          ? "Nenhum link de repositório ou artefato interno é exposto nesta página."
+                          : "No repository link or internal artifact is exposed on this page."}
                       </span>
                     </div>
                   )}
