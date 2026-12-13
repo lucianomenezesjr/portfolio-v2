@@ -16,6 +16,7 @@ for (const slug of ["ai-fraud-detection", "unisenai", "fieldops"]) {
     expect(bodyText).not.toContain("case-readme");
     await page.getByRole("tab", { name: "Componentes" }).click();
     await expect(page.locator(".flow-canvas")).toBeVisible();
+    await expect(page.locator(".flow-controls button")).toHaveCount(3);
     await page.locator(".arch-node").first().click();
     await expect(page.locator(".inspector h3")).toBeVisible();
     expect(
@@ -28,6 +29,10 @@ for (const slug of ["ai-fraud-detection", "unisenai", "fieldops"]) {
     await page.getByRole("button", { name: "Próxima →" }).click();
     await expect(page.locator(".step-detail h3")).toBeVisible();
     await page.getByRole("button", { name: "Reiniciar" }).click();
+    if (slug === "ai-fraud-detection") {
+      await page.getByRole("tab", { name: "Contêineres" }).click();
+      await expect(page.locator(".worker-cycle-edge")).toHaveCount(1);
+    }
   });
 }
 

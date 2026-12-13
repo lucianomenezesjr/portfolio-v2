@@ -218,7 +218,7 @@ export const projects: Project[] = [
             id: "case-c3",
             source: "case-api-container",
             target: "case-worker",
-            label: l("execução", "execution"),
+            label: l("ciclo do worker", "worker cycle"),
             references: ["case-readme"],
           },
           {
