@@ -87,7 +87,7 @@ export default function ProjectNavigation({
           "Validação e resultados",
           "Desafios e aprendizados",
           "Stack tecnológica",
-          "Recursos do projeto",
+          "Acesso e propriedade",
         ],
         en: [
           "Overview",
@@ -104,7 +104,7 @@ export default function ProjectNavigation({
           "Validation & results",
           "Challenges & learnings",
           "Technology stack",
-          "Project resources",
+          "Access & ownership",
         ],
       }
     : baseLabels;
