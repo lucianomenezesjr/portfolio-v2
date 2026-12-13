@@ -2,10 +2,11 @@
 import { useMemo, useState } from "react";
 import {
   Background,
-  Controls,
   Handle,
+  Panel,
   Position,
   ReactFlow,
+  useReactFlow,
   type Edge,
   type Node,
   type NodeProps,
@@ -45,6 +46,43 @@ function SystemNode({ data }: NodeProps<Node<SystemNodeData>>) {
   );
 }
 
+function ViewportControls({ locale }: { locale: Locale }) {
+  const { zoomIn, zoomOut, fitView } = useReactFlow();
+  return (
+    <Panel
+      position="bottom-left"
+      className="flow-controls"
+      aria-label={
+        locale === "pt" ? "Controles do diagrama" : "Diagram controls"
+      }
+    >
+      <button
+        type="button"
+        onClick={() => zoomIn({ duration: 180 })}
+        aria-label={locale === "pt" ? "Aumentar zoom" : "Zoom in"}
+      >
+        +
+      </button>
+      <button
+        type="button"
+        onClick={() => zoomOut({ duration: 180 })}
+        aria-label={locale === "pt" ? "Reduzir zoom" : "Zoom out"}
+      >
+        −
+      </button>
+      <button
+        type="button"
+        onClick={() =>
+          fitView({ padding: 0.9, minZoom: 0.25, maxZoom: 0.9, duration: 220 })
+        }
+        aria-label={locale === "pt" ? "Ajustar diagrama" : "Fit diagram"}
+      >
+        ↺
+      </button>
+    </Panel>
+  );
+}
+
 export default function ArchitectureExplorer({
   project,
   locale,
@@ -75,8 +113,10 @@ export default function ArchitectureExplorer({
         target: edge.target,
         label: edge.label ? copy(edge.label, locale) : undefined,
         type: "smoothstep",
+        className: edge.id === "case-c3" ? "worker-cycle-edge" : undefined,
         animated:
-          focusIds.includes(edge.source) && focusIds.includes(edge.target),
+          edge.id === "case-c3" ||
+          (focusIds.includes(edge.source) && focusIds.includes(edge.target)),
         ariaLabel: edge.label ? copy(edge.label, locale) : undefined,
         style: {
           stroke: focusIds.length
@@ -158,7 +198,19 @@ export default function ArchitectureExplorer({
               ),
             }}
             fitView
-            fitViewOptions={{ padding: 0.7, minZoom: 0.35, maxZoom: 1.1 }}
+            fitViewOptions={{ padding: 0.9, minZoom: 0.25, maxZoom: 0.9 }}
+            onInit={(instance) => {
+              instance.fitView({ padding: 0.9, minZoom: 0.25, maxZoom: 0.9 });
+              window.setTimeout(
+                () =>
+                  instance.fitView({
+                    padding: 0.9,
+                    minZoom: 0.25,
+                    maxZoom: 0.9,
+                  }),
+                80,
+              );
+            }}
             onNodeClick={(_, node) => setSelected(node.id)}
             nodesDraggable={false}
             nodesConnectable={false}
@@ -166,7 +218,7 @@ export default function ArchitectureExplorer({
             proOptions={{ hideAttribution: true }}
           >
             <Background color="var(--line)" gap={24} size={1} />
-            <Controls showInteractive={false} />
+            <ViewportControls locale={locale} />
           </ReactFlow>
         </div>
         <aside className="inspector" aria-live="polite">
