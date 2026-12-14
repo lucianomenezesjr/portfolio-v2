@@ -1,7 +1,9 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Project, UseCase } from "../../lib/projects/types";
 import { copy, type Locale } from "../../lib/projects/types";
+import { caseSectionNumber } from "../../lib/projects/section-config";
+import "../../app/use-case-picker.css";
 type Props = {
   project: Project;
   locale: Locale;
@@ -15,12 +17,26 @@ export default function UseCaseExplorer({
 }: Props) {
   const [useCase, setUseCase] = useState<UseCase>(project.useCases[0]);
   const [step, setStep] = useState(0);
+  const [open, setOpen] = useState(false);
+  const pickerRef = useRef<HTMLDivElement>(null);
   const current = useCase.steps[step];
   const pt = locale === "pt";
   const componentLabels = current.components.map((id) => project.architecture.components.nodes.find((node) => node.id === id)?.label ?? project.architecture.containers.nodes.find((node) => node.id === id)?.label ?? project.architecture.context.nodes.find((node) => node.id === id)?.label ?? {pt: id, en: id});
   useEffect(() => {
     onFocusComponents(current.components);
   }, [current, onFocusComponents]);
+  useEffect(() => {
+    const close = (event: MouseEvent) => {
+      if (!pickerRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
+  }, []);
+  const choose = (next: UseCase) => {
+    setUseCase(next);
+    setStep(0);
+    setOpen(false);
+  };
   const labels = pt
     ? {
         input: "Entrada",
@@ -45,7 +61,7 @@ export default function UseCaseExplorer({
       <div className="explorer-head">
         <div>
           <div className="eyebrow">
-            06 / {pt ? "CASOS DE USO" : "USE CASES"}
+            {caseSectionNumber(project, "use-cases")} / {pt ? "CASOS DE USO" : "USE CASES"}
           </div>
           <h2 id={`${project.slug}-usecase-title`}>
             {pt ? "Casos de uso" : "Use cases"}
@@ -57,24 +73,41 @@ export default function UseCaseExplorer({
           </p>
         </div>
         {project.useCases.length > 1 && (
-          <select
-            value={useCase.id}
-            onChange={(event) => {
-              const next =
-                project.useCases.find(
-                  (item) => item.id === event.target.value,
-                ) ?? project.useCases[0];
-              setUseCase(next);
-              setStep(0);
-            }}
-            aria-label={pt ? "Selecionar caso de uso" : "Select use case"}
-          >
-            {project.useCases.map((item) => (
-              <option key={item.id} value={item.id}>
-                {copy(item.title, locale)}
-              </option>
-            ))}
-          </select>
+          <div className="case-picker" ref={pickerRef}>
+            <button
+              type="button"
+              className="case-picker-trigger"
+              aria-haspopup="listbox"
+              aria-expanded={open}
+              aria-controls={`${project.slug}-use-case-options`}
+              onClick={() => setOpen((value) => !value)}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") setOpen(false);
+                if (event.key === "ArrowDown") {
+                  event.preventDefault();
+                  setOpen(true);
+                }
+              }}
+            >
+              <span>{copy(useCase.title, locale)}</span><b aria-hidden="true">⌄</b>
+            </button>
+            {open && (
+              <div className="case-picker-options" id={`${project.slug}-use-case-options`} role="listbox" aria-label={pt ? "Casos de uso" : "Use cases"}>
+                {project.useCases.map((item) => (
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected={item.id === useCase.id}
+                    className={item.id === useCase.id ? "active" : ""}
+                    key={item.id}
+                    onClick={() => choose(item)}
+                  >
+                    <span>{item.id}</span>{copy(item.title, locale)}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         )}
       </div>
       <div className="usecase-overview">
