@@ -41,4 +41,18 @@ Phaser 3.90.0, TypeScript, Arcade Physics, câmera com dead zone, carregamento c
 - A viewport inline pode pausar, fechar e ser desmontada sem listeners persistentes.
 - `PROGRAMMING` tem efeito real: sem ela, o terminal/saída permanecem bloqueados.
 - A conclusão é persistida e pode ser revisitada.
+
+## Matriz narrativa futura
+
+As competências abaixo são direção editorial baseada na formação e no histórico profissional verificado. Permanecem bloqueadas e não são jogáveis nesta entrega.
+
+| Mundo | Contexto | Competências previstas |
+|---|---|---|
+| World 02 — ADS | Formação em Análise e Desenvolvimento de Sistemas | POO, modelagem de dados, arquitetura e desenvolvimento de aplicações |
+| World 03 — Estágio | Primeira experiência profissional | C#, ASP.NET, Python, FastAPI, Git e APIs REST |
+| World 04 — Efetivação | Sistemas financeiros e rotinas operacionais | Integrações, workflows, schedulers, Docker e automação |
+| World 05 — Evolução profissional | Dados, incidentes e segurança | BigQuery, engenharia de dados, investigação de incidentes e segurança |
+| World 06 — Próximo capítulo | Engenharia aplicada | IA aplicada, LLMs, MCP, arquitetura e engenharia de produto |
+
+World 01 representa as formações técnicas em Desenvolvimento de Sistemas (SENAI-SP) e Automação Industrial (IFSP — Campus Salto). SQL e AUTO possuem desafios próprios e efeitos jogáveis; nenhum mundo posterior é liberado como fase nesta versão.
 - O jogo é opcional, responsivo e não altera o conteúdo formal.
