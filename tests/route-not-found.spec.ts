@@ -5,11 +5,15 @@ test("404 recovery rebuilds a valid route in Portuguese", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Você saiu da rota." })).toBeVisible();
   await expect(page.getByText("SYS.ERR / HTTP 404")).toBeVisible();
   await expect(page.locator(".network-canvas svg")).toBeVisible();
-  await page.getByRole("button", { name: /RLY-01 \/ available/ }).click();
-  await page.getByRole("button", { name: /CORE-01 \/ available/ }).click();
-  await page.getByRole("button", { name: /RLY-03 \/ available/ }).click();
-  await page.getByRole("button", { name: /TARGET \/ available/ }).click();
-  await expect(page.getByText("Rota reconstruída / conexão restabelecida")).toBeVisible();
+  await page.locator('[data-next="true"]').click();
+  await page.locator(".node-current").click();
+  await expect(page.getByText("SOURCE", { exact: true }).last()).toBeVisible();
+  await page.locator('[data-next="true"]').click();
+  await page.locator('[data-next="true"]').click();
+  await page.locator('[data-next="true"]').click();
+  await page.locator('[data-next="true"]').click();
+  await expect(page.locator(".recovery-status")).toContainText("Conexão restabelecida — redirecionando ao início...");
+  await expect(page.locator(".recovery-redirect")).toBeVisible();
   await expect(page.getByText("CONNECTION / RESTORED")).toBeVisible();
 });
 
@@ -20,5 +24,5 @@ test("404 recovery keeps the English route and mobile canvas usable", async ({ p
   await expect(page.getByRole("link", { name: "Return home" })).toHaveAttribute("href", "/en");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.getByRole("button", { name: "Request hint" }).click();
-  await expect(page.locator('[aria-label="RLY-01 / suggested"]')).toBeVisible();
+  await expect(page.locator('[data-next="true"]')).toHaveCount(1);
 });
