@@ -351,6 +351,7 @@ class World01Scene extends Phaser.Scene {
   }
   buildArea(area: AreaId) {
     this.area = area;
+    this.bug = undefined;
     this.areaObjects.forEach((object) => object.destroy());
     this.areaObjects = [];
     this.skillItems.clear(true, true);
@@ -687,7 +688,7 @@ class World01Scene extends Phaser.Scene {
     this.playerVisual
       .setPosition(this.player.x, this.player.y + 8)
       .setFlipX(this.player.flipX);
-    if (this.bug) {
+    if (this.bug?.body) {
       if (this.bug.x <= 490) this.bugDirection = 1;
       if (this.bug.x >= 552) this.bugDirection = -1;
       this.bug
