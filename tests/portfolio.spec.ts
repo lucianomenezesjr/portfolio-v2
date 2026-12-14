@@ -22,3 +22,14 @@ test('selected work uses the approved responsive composition',async({page})=>{
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await expect(page.locator('.projects-featured .project')).toHaveCount(3);
 });
+
+test('formal experience remains usable and Career Quest loads on demand',async({page})=>{
+  await page.goto('/pt#experience');
+  await expect(page.getByRole('heading',{name:'Experiência que atravessa sistemas.'})).toBeVisible();
+  await expect(page.getByText('Mestre em Engenharia da Computação e Eletrônica')).toBeVisible();
+  await page.getByRole('button',{name:'JOGAR WORLD 01'}).click();
+  await expect(page.getByRole('dialog',{name:/LM_ — Career Quest/})).toBeVisible();
+  await expect(page.locator('.quest-canvas canvas')).toBeVisible({timeout:10000});
+  await page.getByRole('button',{name:'Fechar jogo'}).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});

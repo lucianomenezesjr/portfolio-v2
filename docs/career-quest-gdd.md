@@ -1,0 +1,40 @@
+# LM_ — Career Quest / GDD v0.1
+
+## Escopo desta entrega
+
+Career Quest é um minigame opcional dentro do portfólio. A experiência profissional formal fica acima e não depende do jogo. Esta primeira entrega publica somente o World 01, **The Beginning**; os mundos seguintes aparecem como planejamento bloqueado e não como conteúdo pronto.
+
+## Core loop
+
+Selecionar World 01 → mover e pular → adquirir `PROGRAMMING` → ativar o terminal com `E` → atravessar o obstáculo `BUG` → alcançar a saída → salvar a conclusão localmente.
+
+## World 01
+
+- Cenário: laboratório técnico, bancadas, estruturas e terminais.
+- Habilidade: `PROGRAMMING`.
+- Obstáculo: `BUG`, com respawn no checkpoint inicial.
+- Interação: terminal exige a habilidade e libera a saída.
+- Vitória: saída alcançada após terminal ativo.
+- Derrota: contato com BUG; não há softlock e o jogador retorna ao início.
+- Controles: A/D ou setas, Espaço/W, E, Esc; controles de toque no mobile.
+
+## Progressão prevista
+
+World 02 (ADS), World 03 (estágio), World 04 (sistemas em operação), World 05 (engenharia aplicada) e World 06 (próximo capítulo) permanecem arquiteturalmente previstos, sem fases publicadas nesta etapa.
+
+## Persistência
+
+`localStorage` usa a chave `lm-career-quest-v1` e grava versão, mundos concluídos e habilidades adquiridas. Não há cadastro nem backend. O progresso não controla o acesso a currículo, projetos ou contato.
+
+## Direção técnica
+
+Phaser 3.90.0, TypeScript, Arcade Physics, câmera com dead zone, carregamento client-only via `next/dynamic`, destruição da instância no unmount e HUD editorial externo ao canvas.
+
+## Critérios de aceite
+
+- O jogo não inicia durante o scroll.
+- O jogo só carrega ao clicar em Jogar.
+- O modal pode pausar, fechar e ser desmontado sem listeners persistentes.
+- `PROGRAMMING` tem efeito real: sem ela, o terminal/saída permanecem bloqueados.
+- A conclusão é persistida e pode ser revisitada.
+- O jogo é opcional, responsivo e não altera o conteúdo formal.
