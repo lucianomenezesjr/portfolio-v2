@@ -2,17 +2,17 @@
   "id": "LM_001",
   "source": "Character design generated from the owner-provided reference and reviewed as a visual lock.",
   "referenceSheet": { "file": "lm-001-reference-sheet.png", "width": 1536, "height": 1024, "usage": "reference-only" },
-  "playerFrame": { "file": "lm-001-player.png", "width": 160, "height": 160, "logicalCharacterBounds": "34x60", "usage": "World 01 player placeholder for the approved animation pass" },
+  "playerFrame": { "file": "lm-001-reference-sheet.png", "width": 128, "height": 128, "logicalCharacterBounds": "30x54", "usage": "World 01 spritesheet frame grid; source sheet remains reference-locked" },
   "animations": {
-    "idle": { "frames": 4, "fps": 6, "status": "art pass pending" },
-    "walk": { "frames": 8, "fps": 10, "status": "art pass pending" },
-    "run": { "frames": 8, "fps": 12, "status": "art pass pending" },
-    "jump": { "frames": 1, "fps": 1, "status": "World 01 prototype" },
-    "fall": { "frames": 1, "fps": 1, "status": "art pass pending" },
-    "land": { "frames": 1, "fps": 1, "status": "art pass pending" },
-    "hurt": { "frames": 1, "fps": 1, "status": "art pass pending" },
-    "interact": { "frames": 1, "fps": 1, "status": "art pass pending" },
-    "skill-acquisition": { "frames": 1, "fps": 1, "status": "art pass pending" },
-    "celebrate": { "frames": 1, "fps": 1, "status": "art pass pending" }
+    "idle": { "frames": 4, "fps": 6, "status": "implemented" },
+    "walk": { "frames": 8, "fps": 10, "status": "implemented" },
+    "run": { "frames": 8, "fps": 12, "status": "available in source sheet" },
+    "jump": { "frames": 6, "fps": 10, "status": "implemented" },
+    "fall": { "frames": 1, "fps": 1, "status": "implemented" },
+    "land": { "frames": 1, "fps": 1, "status": "state transition" },
+    "hurt": { "frames": 2, "fps": 8, "status": "implemented" },
+    "interact": { "frames": 4, "fps": 8, "status": "available in source sheet" },
+    "skill-acquisition": { "frames": 1, "fps": 1, "status": "state transition" },
+    "celebrate": { "frames": 4, "fps": 8, "status": "implemented" }
   }
 }

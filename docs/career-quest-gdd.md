@@ -10,12 +10,12 @@ Selecionar World 01 → mover e pular → adquirir `PROGRAMMING` → ativar o te
 
 ## World 01
 
-- Cenário: laboratório técnico, bancadas, estruturas e terminais.
-- Habilidade: `PROGRAMMING`.
+- Cenário: chegada contínua à escola técnica, laboratório de programação, laboratório de automação, vegetação e caminhos.
+- Habilidades: `LOGIC`, `PROGRAMMING`, `SQL` e `AUTOMATION`.
 - Obstáculo: `BUG`, com respawn no checkpoint inicial.
-- Interação: terminal exige a habilidade e libera a saída.
+- Interação: habilidades independentes entram no inventário; `PROGRAMMING` exige o terminal e libera a saída.
 - Vitória: saída alcançada após terminal ativo.
-- Derrota: contato com BUG; não há softlock e o jogador retorna ao início.
+- Derrota: contato com BUG ou queda abaixo do kill plane; o jogador retorna ao último checkpoint sem perder habilidades.
 - Controles: A/D ou setas, Espaço/W, E, Esc; controles de toque no mobile.
 
 ## Progressão prevista
@@ -28,7 +28,7 @@ World 02 (ADS), World 03 (estágio), World 04 (sistemas em operação), World 05
 
 ## Entrega atual
 
-Career Quest é uma experiência inline em viewport 16:9, sem modal e sem scroll interno. Menu, mapa, gameplay e retorno ao portfólio ocupam o mesmo espaço. Apenas World 01 está disponível: The Beginning, organizado em lógica, programação, SQL e automação. Os mundos seguintes permanecem apenas como direção futura e não aparecem como conteúdo jogável.
+Career Quest é uma experiência inline em viewport 16:9, sem modal e sem scroll interno. Menu, mapa, gameplay e retorno ao portfólio ocupam o mesmo espaço. Apenas World 01 está disponível: The Beginning, organizado em lógica, programação, SQL e automação. O gameplay usa camadas independentes de céu, fundo, arquitetura, terreno, objetos e entidades; a imagem conceitual não é carregada como background ou tilemap. Os mundos seguintes permanecem apenas como direção futura e não aparecem como conteúdo jogável.
 
 ## Direção técnica
 

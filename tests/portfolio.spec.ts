@@ -24,6 +24,8 @@ test('selected work uses the approved responsive composition',async({page})=>{
 });
 
 test('formal experience remains usable and Career Quest loads on demand',async({page})=>{
+  const consoleErrors:string[]=[];
+  page.on('console',message=>{if(message.type()==='error')consoleErrors.push(message.text())});
   await page.goto('/pt#experience');
   await expect(page.getByRole('heading',{name:'Experiência que atravessa sistemas.'})).toBeVisible();
   await expect(page.getByText('Full Stack Developer III')).toBeVisible();
@@ -31,6 +33,11 @@ test('formal experience remains usable and Career Quest loads on demand',async({
   await page.getByRole('button',{name:'JOGAR'}).click();
   await expect(page.locator('.quest-viewport')).toBeVisible();
   await expect(page.locator('.quest-canvas canvas')).toBeVisible({timeout:10000});
+  await expect(page.locator('img[src*="world-01-style-frame"]')).toHaveCount(0);
+  await page.keyboard.down('ArrowRight');
+  await page.waitForTimeout(500);
+  await page.keyboard.up('ArrowRight');
+  expect(consoleErrors).toEqual([]);
   await page.screenshot({path:'test-results/career-quest-inline-game.png',fullPage:false});
   await page.getByRole('button',{name:'Fechar'}).click();
   await expect(page.locator('.quest-menu')).toBeVisible();
