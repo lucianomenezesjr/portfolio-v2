@@ -127,7 +127,7 @@ class World01Scene extends Phaser.Scene {
     if (this.area === "development")
       return this.t(
         this.skills.has("sql")
-          ? "Leve os dados recuperados até a porta de automação."
+          ? "SQL concluído. Vá até a porta à direita e pressione E."
           : "Aproxime-se do terminal SQL e pressione E para abrir o desafio.",
         this.skills.has("sql")
           ? "Take the recovered data to the automation door."
@@ -136,7 +136,7 @@ class World01Scene extends Phaser.Scene {
     if (this.area === "automation")
       return this.t(
         this.skills.has("automation")
-          ? "Leve o sistema restaurado até a área final."
+          ? "AUTO concluído. Vá até a porta à direita e pressione E."
           : "Aproxime-se do painel AUTO e pressione E para restaurar o ciclo.",
         this.skills.has("automation")
           ? "Take the restored system to the final area."
@@ -415,13 +415,14 @@ class World01Scene extends Phaser.Scene {
           .setDisplaySize(32, 40)
           .setTint(0x7292ff),
       );
-      this.addHint(190, 231, "E  SQL / QUERY");
+      this.addHint(190, 231, this.skills.has("sql") ? "SQL OK / GO RIGHT" : "E  SQL / QUERY");
       this.door = this.addObject(
         this.add
           .image(600, 270, "exit")
           .setDisplaySize(28, 52)
           .setTint(this.skills.has("sql") ? 0x9dd39b : 0x53627a),
       );
+      this.addHint(558, 231, this.skills.has("sql") ? "E  ENTER AUTO" : "LOCKED");
       this.checkpoint = this.addObject(
         this.add
           .image(78, 276, "checkpoint")
@@ -438,13 +439,14 @@ class World01Scene extends Phaser.Scene {
           .setDisplaySize(32, 40)
           .setTint(0x7292ff),
       );
-      this.addHint(150, 231, "E  CONTROL LOOP");
+      this.addHint(150, 231, this.skills.has("automation") ? "AUTO OK / GO RIGHT" : "E  CONTROL LOOP");
       this.door = this.addObject(
         this.add
           .image(600, 270, "exit")
           .setDisplaySize(28, 52)
           .setTint(this.skills.has("automation") ? 0x9dd39b : 0x53627a),
       );
+      this.addHint(558, 231, this.skills.has("automation") ? "E  ENTER FINAL" : "LOCKED");
       this.checkpoint = this.addObject(
         this.add
           .image(78, 276, "checkpoint")
@@ -479,6 +481,7 @@ class World01Scene extends Phaser.Scene {
           .setDisplaySize(28, 52)
           .setTint(this.integratorReady ? 0x9dd39b : 0x53627a),
       );
+      this.addHint(548, 231, this.integratorReady ? "E  EXIT" : "LOCKED");
       this.checkpoint = this.addObject(
         this.add
           .image(78, 276, "checkpoint")
@@ -757,9 +760,12 @@ class World01Scene extends Phaser.Scene {
           );
       } else if (this.area === "development") {
         if (!this.skills.has("sql")) this.setChallenge("sql");
+        else this.emit(this.t("SQL já concluído. Vá até a porta verde à direita e pressione E.", "SQL is complete. Go to the green door on the right and press E."));
       } else if (this.area === "automation") {
         if (!this.skills.has("automation")) this.setChallenge("automation");
+        else this.emit(this.t("AUTO já concluído. Vá até a porta verde à direita e pressione E.", "AUTO is complete. Go to the green door on the right and press E."));
       } else if (!this.integratorReady) this.setChallenge("integrator");
+      else this.emit(this.t("Integração pronta. Vá até a saída verde e pressione E.", "Integration is ready. Go to the green exit and press E."));
     }
     if (
       interact &&
