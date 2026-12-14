@@ -1,0 +1,27 @@
+{
+  "name": "ai-fraud-detection-film",
+  "private": true,
+  "scripts": {
+    "start": "remotion studio src/index.tsx",
+    "still": "remotion still src/index.tsx ProjectFilm001 renders/hero.png",
+    "render": "remotion render src/index.tsx ProjectFilm001 renders/ai-fraud-detection.mp4",
+    "still:v2": "remotion still src/index.tsx ProjectFilm002 renders/v2-styleframe.png",
+    "render:v2": "remotion render src/index.tsx ProjectFilm002 renders/v2-final.mp4",
+    "render:v3": "remotion render src/index.tsx ProjectFilm002 renders/v3-final.mp4",
+    "render:v4": "remotion render src/index.tsx ProjectFilm002 renders/v4-silent.mp4",
+    "render:v5": "remotion render src/index.tsx ProjectFilm002 renders/v5-silent.mp4",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.0",
+    "@remotion/media-utils": "^4.0.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "remotion": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "^5.9.0"
+  }
+}
