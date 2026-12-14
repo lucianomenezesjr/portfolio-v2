@@ -2,7 +2,7 @@
   "id": "LM_001",
   "source": "Character design generated from the owner-provided reference and reviewed as a visual lock.",
   "referenceSheet": { "file": "lm-001-reference-sheet.png", "width": 1536, "height": 1024, "usage": "reference-only" },
-  "playerFrame": { "file": "lm-001-reference-sheet.png", "width": 128, "height": 128, "logicalCharacterBounds": "30x54", "usage": "World 01 spritesheet frame grid; source sheet remains reference-locked" },
+  "playerFrame": { "file": "lm-001-spritesheet.png", "width": 1024, "height": 768, "frameWidth": 128, "frameHeight": 128, "logicalCharacterBounds": "30x54", "usage": "World 01 production spritesheet extracted from the approved reference" },
   "animations": {
     "idle": { "frames": 4, "fps": 6, "status": "implemented" },
     "walk": { "frames": 8, "fps": 10, "status": "implemented" },
