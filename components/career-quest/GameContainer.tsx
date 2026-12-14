@@ -121,23 +121,23 @@ class World01Scene extends Phaser.Scene {
       );
     if (this.area === "entry")
       return this.t(
-        "Colete LOGIC e CODE para ativar o terminal.",
-        "Collect LOGIC and CODE to activate the terminal.",
+        "Colete LOGIC e CODE; depois aproxime-se do terminal e pressione E.",
+        "Collect LOGIC and CODE; then approach the terminal and press E.",
       );
     if (this.area === "development")
       return this.t(
         this.skills.has("sql")
           ? "Leve os dados recuperados até a porta de automação."
-          : "Recupere os registros no terminal SQL.",
+          : "Aproxime-se do terminal SQL e pressione E para abrir o desafio.",
         this.skills.has("sql")
           ? "Take the recovered data to the automation door."
-          : "Recover the records at the SQL terminal.",
+          : "Approach the SQL terminal and press E to open the challenge.",
       );
     if (this.area === "automation")
       return this.t(
         this.skills.has("automation")
           ? "Leve o sistema restaurado até a área final."
-          : "Restaure sensor, motor, atuador e lógica.",
+          : "Aproxime-se do painel AUTO e pressione E para restaurar o ciclo.",
         this.skills.has("automation")
           ? "Take the restored system to the final area."
           : "Restore sensor, motor, actuator and logic.",
@@ -145,7 +145,7 @@ class World01Scene extends Phaser.Scene {
     return this.t(
       this.integratorReady
         ? "Alcance a saída do World 01."
-        : "Combine LOGIC, CODE, SQL e AUTO no controlador.",
+        : "Aproxime-se do controlador e pressione E para integrar as quatro habilidades.",
       this.integratorReady
         ? "Reach the World 01 exit."
         : "Combine LOGIC, CODE, SQL and AUTO in the controller.",
@@ -335,6 +335,20 @@ class World01Scene extends Phaser.Scene {
     this.areaObjects.push(object);
     return object;
   }
+  addHint(x: number, y: number, label: string) {
+    return this.addObject(
+      this.add
+        .text(x, y, label, {
+          color: "#d8e7ff",
+          backgroundColor: "#101827",
+          fontFamily: "monospace",
+          fontSize: "9px",
+          padding: { x: 4, y: 3 },
+        })
+        .setOrigin(0.5, 1)
+        .setDepth(4),
+    );
+  }
   buildArea(area: AreaId) {
     this.area = area;
     this.areaObjects.forEach((object) => object.destroy());
@@ -369,6 +383,7 @@ class World01Scene extends Phaser.Scene {
       this.terminal = this.addObject(
         this.add.image(345, 260, "terminal").setDisplaySize(32, 40),
       );
+      this.addHint(345, 231, "E  TERMINAL");
       this.bug = this.addObject(
         this.physics.add.image(520, 286, "bug").setDisplaySize(18, 15),
       );
@@ -399,6 +414,7 @@ class World01Scene extends Phaser.Scene {
           .setDisplaySize(32, 40)
           .setTint(0x7292ff),
       );
+      this.addHint(190, 231, "E  SQL / QUERY");
       this.door = this.addObject(
         this.add
           .image(600, 270, "exit")
@@ -421,6 +437,7 @@ class World01Scene extends Phaser.Scene {
           .setDisplaySize(32, 40)
           .setTint(0x7292ff),
       );
+      this.addHint(150, 231, "E  CONTROL LOOP");
       this.door = this.addObject(
         this.add
           .image(600, 270, "exit")
@@ -454,6 +471,7 @@ class World01Scene extends Phaser.Scene {
           .setDisplaySize(32, 40)
           .setTint(this.integratorReady ? 0x9dd39b : 0x7292ff),
       );
+      this.addHint(180, 231, "E  INTEGRATE");
       this.door = this.addObject(
         this.add
           .image(590, 270, "exit")
@@ -667,7 +685,7 @@ class World01Scene extends Phaser.Scene {
   update() {
     if (!this.player) return;
     this.playerVisual
-      .setPosition(this.player.x, this.player.y - 4)
+      .setPosition(this.player.x, this.player.y + 8)
       .setFlipX(this.player.flipX);
     if (this.bug) {
       if (this.bug.x <= 490) this.bugDirection = 1;
@@ -812,8 +830,8 @@ export default function GameContainer({ locale, onClose }: Props) {
     progress: 0,
     objective:
       locale === "pt"
-        ? "Colete LOGIC e CODE para ativar o terminal."
-        : "Collect LOGIC and CODE to activate the terminal.",
+        ? "Colete LOGIC e CODE; depois aproxime-se do terminal e pressione E."
+        : "Collect LOGIC and CODE; then approach the terminal and press E.",
     area: "entry",
     challenge: null,
     challengeStep: 0,
