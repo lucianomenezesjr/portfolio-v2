@@ -7,7 +7,7 @@ import { QUEST_SAVE_KEY } from "../../lib/career-quest";
 type SkillId = "logic" | "programming" | "sql" | "automation";
 type Props = { locale: "pt" | "en"; onClose: () => void };
 type GameStatus = { message: string; skills: SkillId[]; complete: boolean; paused: boolean; checkpoint: string };
-type AnimState = "idle" | "walk" | "jump" | "fall" | "hurt" | "interact" | "celebrate";
+type AnimState = "idle" | "walk" | "jump" | "fall" | "land" | "hurt" | "interact" | "celebrate";
 
 const VIEW_WIDTH = 640;
 const VIEW_HEIGHT = 360;
@@ -23,7 +23,7 @@ class World01Scene extends Phaser.Scene {
   checkpoint!: Phaser.GameObjects.Image;
   terminal!: Phaser.GameObjects.Image;
   bug!: Phaser.Physics.Arcade.Image;
-  exit!: Phaser.GameObjects.Rectangle;
+  exit!: Phaser.GameObjects.Image;
   locale: "pt" | "en";
   onStatus: (status: GameStatus) => void;
   virtual = { left: false, right: false, jump: false, interact: false };
@@ -37,29 +37,31 @@ class World01Scene extends Phaser.Scene {
   currentAnim: AnimState = "idle";
   coyoteUntil = 0;
   jumpBufferUntil = 0;
+  landUntil = 0;
+  previousGrounded = true;
 
   constructor(locale: "pt" | "en", onStatus: (status: GameStatus) => void) { super("World01Scene"); this.locale = locale; this.onStatus = onStatus; }
   emit(message: string, complete = false) { if (complete && typeof window !== "undefined") window.localStorage.setItem(QUEST_SAVE_KEY, JSON.stringify({ version: 1, completedWorlds: ["world-01"], skills: [...this.skills] })); this.onStatus({ message, skills: [...this.skills], complete, paused: this.physics.world.isPaused, checkpoint: this.checkpointId }); }
   preload() {
     this.load.image("campus-full", "/game/career-quest/backgrounds/campus-full.webp");
     this.load.spritesheet("lm-sheet", "/game/career-quest/characters/lm-001-spritesheet.png", { frameWidth: 128, frameHeight: 128 });
-    this.load.image("grass-platform", "/game/career-quest/tiles/grass-platform.svg"); this.load.image("metal-platform", "/game/career-quest/tiles/metal-platform.svg"); this.load.image("logic", "/game/career-quest/collectibles/logic.svg"); this.load.image("programming", "/game/career-quest/items/programming-chip.svg"); this.load.image("sql", "/game/career-quest/collectibles/sql.svg"); this.load.image("automation", "/game/career-quest/collectibles/automation.svg"); this.load.image("checkpoint", "/game/career-quest/objects/checkpoint.svg"); this.load.image("terminal", "/game/career-quest/items/terminal.svg"); this.load.image("bug", "/game/career-quest/items/bug.svg");
+    this.load.image("grass-platform", "/game/career-quest/tiles/grass-platform.svg"); this.load.image("logic", "/game/career-quest/collectibles/logic.svg"); this.load.image("programming", "/game/career-quest/items/programming-chip.svg"); this.load.image("sql", "/game/career-quest/collectibles/sql.svg"); this.load.image("automation", "/game/career-quest/collectibles/automation.svg"); this.load.image("checkpoint", "/game/career-quest/objects/checkpoint.svg"); this.load.image("terminal", "/game/career-quest/items/terminal.svg"); this.load.image("bug", "/game/career-quest/items/bug.svg"); this.load.image("exit", "/game/career-quest/objects/exit.svg");
   }
   create() {
     this.createAnimations(); this.cameras.main.setBounds(0, 0, WORLD_WIDTH, VIEW_HEIGHT); this.physics.world.setBounds(0, 0, WORLD_WIDTH, VIEW_HEIGHT);
     this.addCampusSegment("campus-full", 0);
-    this.platforms = this.physics.add.staticGroup(); this.addPlatform(320, 316, 640, "grass-platform"); this.addPlatform(420, 260, 96, "metal-platform");
-    this.skillItems = this.physics.add.group(); this.addSkill("logic", 120, 270); this.addSkill("programming", 205, 270); this.addSkill("sql", 360, 220); this.addSkill("automation", 485, 270);
+    this.platforms = this.physics.add.staticGroup(); this.addPlatform(320, 316, 640, "grass-platform");
+    this.skillItems = this.physics.add.group(); this.addSkill("logic", 120, 270); this.addSkill("programming", 205, 270);
     this.checkpoint = this.add.image(390, 276, "checkpoint").setDisplaySize(16, 38); this.terminal = this.add.image(345, 260, "terminal").setDisplaySize(32, 40);
-    this.bug = this.physics.add.image(520, 286, "bug").setDisplaySize(18, 15); this.bug.setImmovable(true); (this.bug.body as Phaser.Physics.Arcade.Body).allowGravity = false; this.exit = this.add.rectangle(600, 260, 28, 72, 0x203b5a).setStrokeStyle(2, 0x7292ff);
+    this.bug = this.physics.add.image(520, 286, "bug").setDisplaySize(18, 15); this.bug.setImmovable(true); (this.bug.body as Phaser.Physics.Arcade.Body).allowGravity = false; this.exit = this.add.image(600, 270, "exit").setDisplaySize(28, 52);
     this.player = this.physics.add.sprite(72, 273, "lm-sheet", 8).setDisplaySize(64, 64); this.player.setVisible(false).setAlpha(0); this.player.setCollideWorldBounds(true); this.player.setDragX(820); this.player.setMaxVelocity(170, 520); this.player.body!.setSize(30, 54);
     this.playerVisual = this.add.sprite(72, 273, "lm-sheet", 8).setDisplaySize(64, 64).setOrigin(0.5, 0.75).setDepth(2);
     this.cursors = this.input.keyboard!.createCursorKeys(); this.keys = this.input.keyboard!.addKeys("A,D,W,SPACE,E,ESC") as Record<string, Phaser.Input.Keyboard.Key>; this.input.keyboard!.enabled = false; this.game.canvas.tabIndex = 0; this.game.canvas.setAttribute("aria-label", this.locale === "pt" ? "Área de jogo Career Quest. Clique para focar os controles." : "Career Quest game area. Click to focus controls."); this.game.canvas.addEventListener("focus", () => { if (this.input.keyboard) this.input.keyboard.enabled = true; });
-    this.physics.add.collider(this.player, this.platforms); this.physics.add.overlap(this.player, this.skillItems, (_player, item) => this.collectSkill(item as Phaser.Physics.Arcade.Image)); this.physics.add.overlap(this.player, this.bug, () => this.respawn("bug")); this.cameras.main.startFollow(this.player, true, 0.08, 0.08); this.cameras.main.setDeadzone(190, 90); this.setAnimation("idle"); this.emit(this.locale === "pt" ? "Chegue à escola, encontre as quatro habilidades e ative o terminal." : "Reach the school, find the four skills and activate the terminal.");
+    this.physics.add.collider(this.player, this.platforms); this.physics.add.overlap(this.player, this.skillItems, (_player, item) => this.collectSkill(item as Phaser.Physics.Arcade.Image)); this.physics.add.overlap(this.player, this.bug, () => this.respawn("bug")); this.cameras.main.startFollow(this.player, true, 0.08, 0.08); this.cameras.main.setDeadzone(190, 90); this.setAnimation("idle"); this.emit(this.locale === "pt" ? "Chegue à escola: encontre LOGIC e PROGRAMMING para ativar o terminal." : "Reach the school: find LOGIC and PROGRAMMING to activate the terminal.");
   }
   createAnimations() {
     const make = (key: string, frames: number[], frameRate: number, repeat = -1) => this.anims.create({ key, frames: this.anims.generateFrameNumbers("lm-sheet", { frames }), frameRate, repeat });
-    make("lm-idle", [8, 8, 9, 9], 5); make("lm-walk", [8, 9, 10, 11, 12, 13, 14, 15], 10); make("lm-jump", [16, 17, 18, 19, 20, 21], 10, 0); make("lm-fall", [22], 1); make("lm-hurt", [24, 25], 8, 0); make("lm-interact", [32, 33, 34, 35], 8, 0); make("lm-celebrate", [40, 41, 42, 43], 8, 0);
+    make("lm-idle", [8, 8, 9, 9], 5); make("lm-walk", [8, 9, 10, 11, 12, 13, 14, 15], 10); make("lm-jump", [10], 1); make("lm-fall", [10], 1); make("lm-land", [8], 1); make("lm-hurt", [24, 25], 8, 0); make("lm-interact", [32, 33, 34, 35], 8, 0); make("lm-celebrate", [40, 41, 42, 43], 8, 0);
   }
   addCampusSegment(key: string, x: number) { this.add.image(x, 0, key).setOrigin(0, 0).setDisplaySize(VIEW_WIDTH, VIEW_HEIGHT).setDepth(-5); }
   addPlatform(x: number, y: number, width: number, texture: string) { const platform = this.platforms.create(x, y, texture) as Phaser.Physics.Arcade.Image; platform.setDisplaySize(width, texture === "grass-platform" ? 32 : 20).refreshBody(); }
@@ -73,9 +75,9 @@ class World01Scene extends Phaser.Scene {
   update() {
     if (!this.player) return; this.syncVisual(); if (this.controlsLocked) return; const body = this.player.body as Phaser.Physics.Arcade.Body; const left = this.cursors.left.isDown || this.keys.A.isDown || this.virtual.left; const right = this.cursors.right.isDown || this.keys.D.isDown || this.virtual.right; const jumpPressed = Phaser.Input.Keyboard.JustDown(this.cursors.up) || Phaser.Input.Keyboard.JustDown(this.keys.W) || Phaser.Input.Keyboard.JustDown(this.keys.SPACE) || this.virtual.jump; const interact = Phaser.Input.Keyboard.JustDown(this.keys.E) || this.virtual.interact;
     this.virtual.jump = false; this.virtual.interact = false; if (jumpPressed) this.jumpBufferUntil = this.time.now + 120; if (this.keys.ESC && Phaser.Input.Keyboard.JustDown(this.keys.ESC)) this.togglePause(); if (left) { this.player.setAccelerationX(-720); this.player.setFlipX(true); } else if (right) { this.player.setAccelerationX(720); this.player.setFlipX(false); } else this.player.setAccelerationX(0);
-    if (body.blocked.down) this.coyoteUntil = this.time.now + 90; if (this.jumpBufferUntil > this.time.now && this.coyoteUntil > this.time.now) { this.player.setVelocityY(-330); this.jumpBufferUntil = 0; this.coyoteUntil = 0; } if (this.player.y > 410) this.respawn("fall"); if (Math.abs(this.player.x - this.checkpoint.x) < 26) this.activateCheckpoint();
+    const wasGrounded = this.previousGrounded; if (body.blocked.down) this.coyoteUntil = this.time.now + 90; if (this.jumpBufferUntil > this.time.now && this.coyoteUntil > this.time.now) { this.player.setVelocityY(-330); this.jumpBufferUntil = 0; this.coyoteUntil = 0; this.setAnimation("jump"); } if (this.player.y > 410) this.respawn("fall"); if (Math.abs(this.player.x - this.checkpoint.x) < 26) this.activateCheckpoint();
     if (interact && Phaser.Math.Distance.Between(this.player.x, this.player.y, this.terminal.x, this.terminal.y) < 54) { if (this.skills.has("programming")) { this.terminalActive = true; this.terminal.setTint(0x9dd39b); this.emit(this.locale === "pt" ? "Terminal ativado. A saída está aberta." : "Terminal activated. The exit is open."); } else this.emit(this.locale === "pt" ? "Saída bloqueada: adquira PROGRAMMING." : "Exit locked: acquire PROGRAMMING."); }
-    if (this.terminalActive && Phaser.Math.Distance.Between(this.player.x, this.player.y, this.exit.x, this.exit.y) < 54) { this.setAnimation("celebrate"); this.emit(this.locale === "pt" ? "World 01 concluído." : "World 01 complete.", true); this.scene.pause(); return; } if (!body.blocked.down) this.setAnimation(body.velocity.y < 0 ? "jump" : "fall"); else if (Math.abs(body.velocity.x) > 12) this.setAnimation("walk"); else this.setAnimation("idle");
+    if (this.terminalActive && Phaser.Math.Distance.Between(this.player.x, this.player.y, this.exit.x, this.exit.y) < 54) { this.setAnimation("celebrate"); this.emit(this.locale === "pt" ? "World 01 concluído." : "World 01 complete.", true); this.scene.pause(); return; } if (!body.blocked.down) this.setAnimation(body.velocity.y < 0 ? "jump" : "fall"); else if (!wasGrounded) { this.landUntil = this.time.now + 120; this.setAnimation("land"); } else if (this.landUntil > this.time.now) this.setAnimation("land"); else if (Math.abs(body.velocity.x) > 12) this.setAnimation("walk"); else this.setAnimation("idle"); this.previousGrounded = body.blocked.down;
   }
 }
 
