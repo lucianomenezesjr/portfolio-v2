@@ -138,7 +138,7 @@ export default function ProjectVisual({ cover, label, code }: Props) {
     <div className={`project-visual project-visual-${cover}`}>
       <div className="project-visual-meta">
         <span>{code}</span>
-        <span>{label}</span>
+        {label && <span>{label}</span>}
       </div>
       {cover === "fraud" ? (
         <FraudVisual />

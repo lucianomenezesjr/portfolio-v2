@@ -11,6 +11,7 @@ Status: matriz editorial interna. A presença de uma dependência em um reposit�
 | Java / Spring Boot | Backend | Plataforma institucional e API de inspeções | UniSENAI; FieldOps | docs/08-project-case-studies.md; READMEs locais | Stack do produto confirmada; participação individual não equivale a autoria integral | equipe/profissional documentado |
 | APIs REST | Backend | Integrações entre frontend, serviços e clientes | 2RPnet; AI Fraud Detection; FieldOps | Experience; READMEs | Endpoints, contratos e arquitetura descritos | profissional + projeto de equipe |
 | SQL | Data Engineering | Consultas, investigação de inconsistências e modelagem | 2RPnet; AI Fraud Detection | Experience; currículo; README pi-c1 | Uso explícito em contribuições e runtime local | profissional |
+| SQL Server | Data Engineering | Contexto de dados em atuação profissional atual | 2RPnet | informação confirmada pelo proprietário | Tecnologia adicionada à apresentação pública por confirmação direta; detalhes de responsabilidade não publicados | profissional — proprietário confirmado |
 | BigQuery | Data Engineering | Views analíticas, classificação e dashboard | 2RPnet | Experience; currículo | Destaques descrevem consultas/views e modernização de dashboard | profissional |
 | PostgreSQL | Data Engineering | Persistência operacional e migrations | AI Fraud Detection; UniSENAI; FieldOps | docs/08-project-case-studies.md; READMEs | Runtimes e versões documentados; responsabilidade individual varia por projeto | profissional + projeto de equipe |
 | React | Frontend | Dashboards, interfaces e integração com APIs | 2RPnet; AI Fraud Detection; Gepeto | Experience; READMEs; currículo | Uso descrito em experiência e projetos | profissional + pessoal/experimental |
@@ -34,7 +35,7 @@ Status: matriz editorial interna. A presença de uma dependência em um reposit�
 
 ## Tecnologias deliberadamente não promovidas
 
-SQL Server, MySQL, Kubernetes, LangChain, fine-tuning, MLOps e treinamento distribuído não são apresentados como competências consolidadas porque as fontes auditadas não isolam evidência suficiente de uso individual. AWS, GCP, CI/CD e Terraform permanecem contextualizados como formação, arquitetura de equipe ou suporte, sem indicadores arbitrários de proficiência.
+MySQL, Kubernetes, LangChain, fine-tuning, MLOps e treinamento distribuído não são apresentados como competências consolidadas porque as fontes auditadas não isolam evidência suficiente de uso individual. SQL Server foi promovido apenas por confirmação direta do proprietário, sem extrapolar responsabilidades ou profundidade. AWS, GCP, CI/CD e Terraform permanecem contextualizados como formação, arquitetura de equipe ou suporte, sem indicadores arbitrários de proficiência.
 
 ## Regra de manutenção
 

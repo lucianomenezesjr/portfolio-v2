@@ -61,7 +61,7 @@ export default function UseCaseExplorer({
       <div className="explorer-head">
         <div>
           <div className="eyebrow">
-            {caseSectionNumber(project, "use-cases")} / {pt ? "CASOS DE USO" : "USE CASES"}
+            {caseSectionNumber(project, project.slug === "unisenai" ? "solution" : "use-cases")} / {pt ? "CASOS DE USO" : "USE CASES"}
           </div>
           <h2 id={`${project.slug}-usecase-title`}>
             {pt ? "Casos de uso" : "Use cases"}

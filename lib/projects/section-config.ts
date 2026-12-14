@@ -28,16 +28,12 @@ const fraud: CaseSection[] = [
 ];
 
 const uni: CaseSection[] = [
-  base[0], base[1],
-  { id: "solution", label: { pt: "Visão de produto", en: "Product vision" } },
-  { id: "ecosystem", label: { pt: "Ecossistema do produto", en: "Product ecosystem" } },
-  base[3], base[4],
-  { id: "identity", label: { pt: "Identidade e acesso", en: "Identity & access" } },
-  { id: "data-architecture", label: { pt: "Arquitetura de dados", en: "Data architecture" } },
-  { id: "governance", label: { pt: "Governança do produto", en: "Product governance" } },
-  base[5], base[6],
-  { id: "validation", label: { pt: "Validação e aprendizados", en: "Validation & learnings" } },
-  base[8], base[9],
+  base[0],
+  { id: "context", label: { pt: "Contexto", en: "Context" } },
+  { id: "contribution", label: { pt: "Minha contribuição", en: "My contribution" } },
+  { id: "solution", label: { pt: "Solução e arquitetura", en: "Solution & architecture" } },
+  { id: "delivery", label: { pt: "Entregas e aprendizados", en: "Deliveries & learnings" } },
+  { id: "stack", label: { pt: "Tecnologias e recursos", en: "Technology & resources" } },
 ];
 
 export function getCaseSections(project: Project): CaseSection[] {

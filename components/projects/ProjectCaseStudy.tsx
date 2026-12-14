@@ -7,12 +7,13 @@ import ArchitectureExplorer from "./ArchitectureExplorer";
 import ProjectNavigation from "./ProjectNavigation";
 import UseCaseExplorer from "./UseCaseExplorer";
 import UniSENAIExplorer from "./UniSENAIExplorer";
+import UniSenaiEcosystemVisual from "./UniSenaiEcosystemVisual";
 import { caseSectionLabel, caseSectionNumber, getCaseSections } from "../../lib/projects/section-config";
 
 function Cover({ kind, title }: { kind: Project["cover"]; title: string }) {
   const labels = {
     fraud: ["SIGNALS", "RULES", "RELATIONSHIPS"],
-    platform: ["IDENTITY", "MODULES", "PORTAL"],
+    platform: ["IDENTITY", "INTEGRATIVE PROJECTS", "EXTENSION", "PUBLIC PORTAL"],
     fieldops: ["PLAN", "FIELD", "REVIEW"],
   };
   return (
@@ -49,16 +50,15 @@ function Cover({ kind, title }: { kind: Project["cover"]; title: string }) {
           <i className="cover-fraud-line line-three" />
           <div className="cover-fraud-legend">LOCAL MVP / EXPLAINABLE FLOW</div>
         </div>
+      ) : kind === "platform" ? (
+        <div className="cover-system cover-platform-map">
+          <svg viewBox="0 0 520 430" preserveAspectRatio="none" aria-hidden="true"><line x1="99" y1="150" x2="265" y2="51" /><line x1="99" y1="150" x2="265" y2="314" /><line x1="395" y1="51" x2="385" y2="189" /><line x1="345" y1="314" x2="385" y2="189" /></svg>
+          {labels[kind].map((label, index) => <span className={`cover-node n${index + 1}`} key={label}>{label}</span>)}
+        </div>
       ) : (
         <div className="cover-system">
-          {labels[kind].map((label, index) => (
-            <span className={`cover-node n${index + 1}`} key={label}>
-              {label}
-            </span>
-          ))}
-          <i className="cover-line l1" />
-          <i className="cover-line l2" />
-          <i className="cover-line l3" />
+          {labels[kind].map((label, index) => <span className={`cover-node n${index + 1}`} key={label}>{label}</span>)}
+          <i className="cover-line l1" /><i className="cover-line l2" /><i className="cover-line l3" />
         </div>
       )}
       {kind !== "fraud" && (
@@ -98,7 +98,7 @@ const fraudSectionOrder = [
   "resources",
 ];
 const uniSectionOrder = [
-  "context", "solution", "ecosystem", "architecture", "use-cases", "identity", "data-architecture", "governance", "contribution", "decisions", "validation", "stack", "resources",
+  "context", "contribution", "solution", "delivery", "stack",
 ];
 
 export default function ProjectCaseStudy({
@@ -138,7 +138,7 @@ export default function ProjectCaseStudy({
   };
   const orderedSections = getCaseSections(project).map((item) => item.id);
   return (
-    <div className="case-shell">
+    <div className={`case-shell case-${project.slug}`}>
       <ProjectNavigation locale={locale} project={project} next={next} />
       <main className="case-main">
         <section className="case-hero" id="overview">
@@ -150,7 +150,7 @@ export default function ProjectCaseStudy({
               <h1>{copy(project.title, locale)}</h1>
               <p className="case-category">{copy(project.category, locale)}</p>
               <p className="case-summary">{copy(project.summary, locale)}</p>
-              <p>{copy(project.value, locale)}</p>
+              {project.slug !== "unisenai" && <p>{copy(project.value, locale)}</p>}
               <div className="case-actions">
                 <a className="primary" href="#architecture">
                   {pt ? "Explorar arquitetura" : "Explore architecture"} ↓
@@ -160,33 +160,21 @@ export default function ProjectCaseStudy({
                 </Link>
               </div>
             </div>
-            <Cover kind={project.cover} title={copy(project.title, locale)} />
+            {project.slug === "unisenai" ? <UniSenaiEcosystemVisual locale={locale} /> : <Cover kind={project.cover} title={copy(project.title, locale)} />}
           </div>
           <div className="case-facts">
             <div>
-              <span>{pt ? "Atuação documentada" : "Documented role"}</span>
-              <strong>
-                {project.role
-                  ? copy(project.role, locale)
-                  : pt
-                    ? "Não publicado"
-                    : "Not published"}
-              </strong>
+              <span>{project.slug === "unisenai" ? (pt ? "Minha atuação" : "My contribution") : (pt ? "Atuação documentada" : "Documented role")}</span>
+              <strong>{project.role ? copy(project.role, locale) : pt ? "Não publicado" : "Not published"}</strong>
             </div>
             <div>
               <span>{pt ? "Tecnologias" : "Technologies"}</span>
-              <strong>
-                {project.technologies.map((item) => item.label).join(" · ")}
-              </strong>
+              <strong>{project.technologies.map((item) => item.label).join(" · ")}</strong>
             </div>
-            <div>
+            {project.slug !== "unisenai" && <div>
               <span>{pt ? "Formato" : "Format"}</span>
-              <strong>
-                {pt
-                  ? "Estudo técnico interativo"
-                  : "Interactive technical study"}
-              </strong>
-            </div>
+              <strong>{pt ? "Estudo técnico interativo" : "Interactive technical study"}</strong>
+            </div>}
           </div>
         </section>
         {orderedSections.map((id) => {
@@ -199,6 +187,36 @@ export default function ProjectCaseStudy({
                 key={id}
               />
             );
+          if (id === "solution" && project.slug === "unisenai") {
+            return (
+              <section className="case-section solution-section" id={id} key={id}>
+                <div className="eyebrow">{caseSectionNumber(project, id)} / {pt ? "SOLUÇÃO E ARQUITETURA" : "SOLUTION & ARCHITECTURE"}</div>
+                <h2>{pt ? "Uma plataforma, quatro domínios conectados." : "One platform, four connected domains."}</h2>
+                <p className="solution-lead">{pt ? "Identidade sustenta o acesso; Projetos Integradores organizam o ciclo acadêmico; Extensão estrutura oportunidades e participação; o Portal público amplia a descoberta para comunidade e parceiros." : "Identity supports access; Integrative Projects organize the academic lifecycle; Extension structures opportunities and participation; the public portal expands discovery for the community and partners."}</p>
+                <div className="solution-domains">
+                  {(pt ? [["01", "Identidade", "Sessão, papéis e autorização."], ["02", "Projetos Integradores", "Propostas, equipes, avaliações e entregáveis."], ["03", "Extensão Universitária", "Oportunidades, inscrições, atividades e certificados."], ["04", "Portal público", "Catálogo e divulgação de iniciativas."]] : [["01", "Identity", "Sessions, roles and authorization."], ["02", "Integrative Projects", "Proposals, teams, evaluations and deliverables."], ["03", "University Extension", "Opportunities, applications, activities and certificates."], ["04", "Public portal", "Initiative catalog and discovery."]]).map(([index, title, text]) => <article key={index}><span>{index}</span><h3>{title}</h3><p>{text}</p></article>)}
+                </div>
+                <ArchitectureExplorer project={project} locale={locale} focusIds={focusIds} />
+                <details className="solution-deep-dive">
+                  <summary>{pt ? "Explorar ecossistema e casos de uso" : "Explore ecosystem and use cases"}</summary>
+                  <UniSENAIExplorer project={project} locale={locale} />
+                  <UseCaseExplorer project={project} locale={locale} onFocusComponents={focus} />
+                </details>
+              </section>
+            );
+          }
+          if (id === "delivery" && project.slug === "unisenai") {
+            const item = section("validation");
+            return (
+              <section className="case-section delivery-section" id={id} key={id}>
+                <div className="eyebrow">{caseSectionNumber(project, id)} / {pt ? "ENTREGAS E APRENDIZADOS" : "DELIVERIES & LEARNINGS"}</div>
+                <h2>{pt ? "O que foi estruturado e aprendido." : "What was structured and learned."}</h2>
+                <p className="delivery-lead">{item ? copy(item.body, locale) : ""}</p>
+                <div className="delivery-grid"><div><span>{pt ? "ENTREGAS" : "DELIVERIES"}</span><p>{pt ? "Fluxos de identidade, Projetos Integradores, extensão e portal; backend modular; migrations, seeds sintéticos, contratos e validações de qualidade." : "Identity, Integrative Projects, extension and portal flows; modular backend; migrations, synthetic seeds, contracts and quality validation."}</p></div><div><span>{pt ? "APRENDIZADO" : "LEARNING"}</span><p>{pt ? "Fronteiras entre módulos, papéis, dados e equipes precisam ser tratadas como parte do produto." : "Boundaries between modules, roles, data and teams need to be treated as part of the product."}</p></div></div>
+                <details className="delivery-decisions"><summary>{pt ? "Ver decisões arquiteturais" : "View architecture decisions"}</summary><div className="decision-list">{project.decisions.map((decision) => <article key={copy(decision.title, locale)}><h3>{copy(decision.title, locale)}</h3><p><b>{pt ? "Contexto" : "Context"}</b> {copy(decision.context, locale)}</p><p><b>{pt ? "Escolha" : "Choice"}</b> {copy(decision.decision, locale)}</p><p><b>{pt ? "Trade-off" : "Trade-off"}</b> {copy(decision.tradeoff, locale)}</p></article>)}</div></details>
+              </section>
+            );
+          }
           if (id === "ecosystem" && project.slug === "unisenai")
             return <UniSENAIExplorer project={project} locale={locale} key={id} />;
           if (id === "use-cases")
@@ -210,6 +228,22 @@ export default function ProjectCaseStudy({
                 key={id}
               />
             );
+          if (id === "contribution" && project.slug === "unisenai") {
+            const item = section(id);
+            return (
+              <section className="case-section editorial contribution-section" id={id} key={id}>
+                <div className="eyebrow">{caseSectionNumber(project, id)} / {pt ? "MINHA CONTRIBUIÇÃO" : "MY CONTRIBUTION"}</div>
+                <h2>{pt ? "Liderança de produto entre visão e entrega." : "Product leadership between vision and delivery."}</h2>
+                <p>{item ? copy(item.body, locale) : ""}</p>
+                <div className="contribution-map" aria-label={pt ? "Relação entre Product Ownership e equipes de entrega" : "Relationship between Product Ownership and delivery teams"}>
+                  <div className="contribution-core"><span>{pt ? "PRODUTO" : "PRODUCT"}</span><strong>Lead Product Owner<br />/ PO Coach</strong></div>
+                  <div className="contribution-line" aria-hidden="true" />
+                  <div className="contribution-teams">{(pt ? ["Backend", "Frontend", "Banco de dados", "Cloud & DevOps", "Qualidade"] : ["Backend", "Frontend", "Database", "Cloud & DevOps", "Quality"]).map((team) => <span key={team}>{team}</span>)}</div>
+                </div>
+                <div className="contribution-points">{(pt ? ["Visão e requisitos", "Backlog e priorização", "Critérios de aceite", "Coordenação entre equipes", "Coaching de Product Owners"] : ["Vision and requirements", "Backlog and prioritization", "Acceptance criteria", "Cross-team coordination", "Product Owner coaching"]).map((point) => <span key={point}>{point}</span>)}</div>
+              </section>
+            );
+          }
           if (id === "decisions")
             return (
               <section
@@ -261,9 +295,9 @@ export default function ProjectCaseStudy({
                 key={id}
               >
                 <div className="eyebrow">
-                  {caseSectionNumber(project, "stack")} / {pt ? "STACK TECNOLÓGICA" : "TECHNOLOGY STACK"}
+                  {caseSectionNumber(project, "stack")} / {project.slug === "unisenai" ? (pt ? "TECNOLOGIAS E RECURSOS" : "TECHNOLOGY & RESOURCES") : (pt ? "STACK TECNOLÓGICA" : "TECHNOLOGY STACK")}
                 </div>
-                <h2>{pt ? "Stack tecnológica" : "Technology stack"}</h2>
+                <h2>{project.slug === "unisenai" ? (pt ? "Tecnologias e recursos." : "Technology and resources.") : (pt ? "Stack tecnológica" : "Technology stack")}</h2>
                 <div className="stack-list">
                   {project.technologies.map((technology) => (
                     <article key={technology.label}>
@@ -275,6 +309,12 @@ export default function ProjectCaseStudy({
                     </article>
                   ))}
                 </div>
+                {project.slug === "unisenai" && <>
+                  <p className="stack-resource-intro">{pt ? "Repositórios públicos confirmados na organização UniSENAI-Sorocaba." : "Public repositories confirmed in the UniSENAI-Sorocaba organization."}</p>
+                  <div className="source-grid">
+                    {(project.publicResources ?? []).map((resource) => <a href={resource.url} target="_blank" rel="noreferrer" key={resource.url}><strong>{copy(resource.label, locale)}</strong><span>{resource.kind}</span><span>↗</span></a>)}
+                  </div>
+                </>}
               </section>
             );
           if (id === "resources")

@@ -593,14 +593,14 @@ export const projects: Project[] = [
   {
     slug: "unisenai",
     id: "PLATFORM / 002",
-    title: l("UniSENAI Digital Platform", "UniSENAI Digital Platform"),
+    title: l("Plataforma Digital UniSENAI Sorocaba", "UniSENAI Sorocaba Digital Platform"),
     category: l(
       "Produto institucional · colaboração",
       "Institutional product · collaboration",
     ),
     summary: l(
-      "Plataforma integrada para Projetos Integradores, Extensão Universitária, identidade e portal público.",
-      "Integrated platform for Integrative Projects, university extension, identity and a public portal.",
+      "Uma plataforma para centralizar a gestão de projetos acadêmicos e ampliar a visibilidade das iniciativas de extensão universitária.",
+      "A platform to centralize academic project management and expand the visibility of university extension initiatives.",
     ),
     value: l(
       "Conecta fluxos acadêmicos, extensão e divulgação pública em uma arquitetura modular.",
@@ -773,19 +773,6 @@ export const projects: Project[] = [
             level: "containers",
             position: { x: 710, y: 100 },
           },
-          {
-            id: "uni-governance-node",
-            label: l("Governança", "Governance"),
-            type: l("Processo transversal", "Cross-cutting process"),
-            technology: "OpenAPI / GitHub Flow / Terraform",
-            responsibility: l(
-              "Contratos, squads e baseline organizacional.",
-              "Contracts, squads and organizational baseline.",
-            ),
-            references: ["uni-governance"],
-            level: "containers",
-            position: { x: 360, y: 280 },
-          },
         ],
         edges: [
           {
@@ -801,13 +788,6 @@ export const projects: Project[] = [
             target: "uni-database",
             label: l("JDBC / migrations", "JDBC / migrations"),
             references: ["uni-backend", "uni-db"],
-          },
-          {
-            id: "uni-c3",
-            source: "uni-governance-node",
-            target: "uni-backend-app",
-            label: l("baseline", "baseline"),
-            references: ["uni-governance"],
           },
         ],
       },
@@ -1053,7 +1033,6 @@ export const projects: Project[] = [
           { id: "academic", label: l("Projetos Integradores", "Integrative Projects"), type: l("Domínio acadêmico", "Academic domain"), responsibility: l("Coordena propostas, equipes, bancas, avaliações e entregáveis.", "Coordinates proposals, teams, boards, evaluations and deliverables."), details: l("O domínio academic_pi concentra o ciclo acadêmico e seus vínculos institucionais.", "The academic_pi domain owns the academic lifecycle and institutional links."), actors: [l("Estudante", "Student"), l("Coordenação", "Coordination")], inputs: [l("Proposta", "Proposal")], status: "implemented" },
           { id: "extension", label: l("Extensão", "Extension"), type: l("Domínio acadêmico", "Academic domain"), responsibility: l("Organiza oportunidades, inscrições, atividades, horas e certificados.", "Organizes opportunities, applications, activities, hours and certificates."), details: l("As migrations V0012–V0016 tornam o fluxo rastreável.", "Migrations V0012–V0016 make the flow traceable."), actors: [l("Comunidade", "Community")], outputs: [l("Certificado", "Certificate")], status: "implemented" },
           { id: "portal", label: l("Portal público", "Public portal"), type: l("Descoberta", "Discovery"), responsibility: l("Apresenta catálogo e impactos para comunidade e parceiros.", "Presents catalog and impact to community and partners."), details: l("A exposição pública é uma fronteira de produto, não acesso direto às tabelas internas.", "Public discovery is a product boundary, not direct access to internal tables."), actors: [l("Comunidade", "Community")], inputs: [l("Metadados publicados", "Published metadata")], status: "implemented" },
-          { id: "horizon", label: l("Horizonte 2027.1", "2027.1 horizon"), type: l("Futuro documentado", "Documented future"), responsibility: l("Agrupa itens fora do MVP confirmado.", "Groups items outside the confirmed MVP."), details: l("Visão de produto não é apresentada como capacidade entregue.", "Product vision is not presented as delivered capability."), status: "future" },
         ],
         connections: [{ from: "identity", to: "academic", label: l("acesso", "access") }, { from: "identity", to: "extension", label: l("acesso", "access") }, { from: "academic", to: "portal", label: l("publicação", "publication") }, { from: "extension", to: "portal", label: l("impacto", "impact") }],
       },
@@ -1095,17 +1074,17 @@ export const projects: Project[] = [
     sections: [
       {
         id: "context",
-        title: l("Contexto institucional", "Institutional context"),
+        title: l("Contexto e objetivos", "Context and objectives"),
         body: l(
-          "Conectando conhecimento, projetos e oportunidades: a plataforma nasceu para dar uma superfície comum a iniciativas acadêmicas que precisavam ser organizadas, acompanhadas e encontradas. Projetos Integradores e Extensão passam a compartilhar identidade, regras de acesso e um caminho de publicação para aproximar estudantes, docentes, coordenação, comunidade e potenciais parceiros — sem confundir objetivo de produto com impacto já medido.",
-          "Connecting knowledge, projects and opportunities: the platform was created to give academic initiatives a common surface to be organized, followed and discovered. Integrative Projects and Extension share identity, access rules and a path to publication, bringing students, faculty, coordination, community and potential partners closer — without confusing product intent with measured impact.",
+          "A plataforma institucional conecta Projetos Integradores, Extensão Universitária, identidade e acesso, portal público, comunidade e potenciais parceiros. O produto responde à necessidade de centralizar a gestão das iniciativas, facilitar o acompanhamento por estudantes, docentes e coordenação e ampliar a visibilidade dos projetos. Dentro da instituição, o eixo é gestão e acompanhamento; além dela, visibilidade e divulgação.",
+          "The institutional platform connects Integrative Projects, University Extension, identity and access, the public portal, community and potential partners. It responds to the need to centralize initiative management, support follow-up by students, faculty and coordination, and increase project visibility. Inside the institution, the focus is management and follow-up; beyond it, visibility and discovery.",
         ),
         references: ["uni-governance"],
       },
       {
         id: "solution",
         title: l("Visão de produto", "Product vision"),
-        body: l("O produto não é apenas um CRUD acadêmico: cria uma superfície comum para organizar trabalho acadêmico, extensão e descoberta pública, mantendo fronteiras de domínio e de acesso. O valor está em tornar o ciclo legível para quem participa, coordena, publica e acompanha impacto.", "This is not just an academic CRUD: it creates a common surface for academic work, extension and public discovery while keeping domain and access boundaries. Its value is making the lifecycle legible to participants, coordinators, publishers and impact observers."),
+        body: l("A visão de produto orienta um espaço institucional único para organizar trabalho acadêmico, extensão e descoberta pública, mantendo fronteiras de domínio e acesso. A plataforma foi desenhada para apoiar esses fluxos; esta descrição não trata objetivos de negócio como resultados já alcançados.", "The product vision guides a shared institutional space for academic work, extension and public discovery while keeping domain and access boundaries. The platform was designed to support these flows; this description does not present business objectives as achieved results."),
         references: ["uni-governance", "uni-backend", "uni-frontend"],
       },
       {
@@ -1122,14 +1101,14 @@ export const projects: Project[] = [
       },
       {
         id: "governance",
-        title: l("Governança e limites", "Governance and limits"),
-        body: l("A governança transforma visão em backlog, organiza a colaboração entre Backend, Frontend, Banco de Dados, Cloud & DevOps e Qualidade, e usa contratos OpenAPI, GitHub Flow, critérios de aceite e gates como mecanismos de coordenação. A publicação em produção e resultados quantitativos não são afirmados porque não estão demonstrados nas fontes consultadas.", "Governance turns vision into backlog, organizes collaboration across Backend, Frontend, Database, Cloud & DevOps and Quality, and uses OpenAPI contracts, GitHub Flow, acceptance criteria and gates as coordination mechanisms. Production publication and quantitative results are not claimed because the consulted sources do not demonstrate them."),
+        title: l("Coordenação de produto", "Product coordination"),
+        body: l("A coordenação de produto organiza a colaboração entre Backend, Frontend, Banco de Dados, Cloud & DevOps e Qualidade por meio de visão, backlog, contratos, critérios de aceite e práticas de fluxo. Esses elementos orientam a entrega; não são componentes executáveis da arquitetura.", "Product coordination organizes collaboration across Backend, Frontend, Database, Cloud & DevOps and Quality through vision, backlog, contracts, acceptance criteria and flow practices. These elements guide delivery; they are not executable architecture components."),
         references: ["uni-governance", "uni-quality"],
       },
       {
         id: "validation",
-        title: l("Validação, resultados e aprendizados", "Validation, results and learnings"),
-        body: l("A base verificável é composta por testes de backend, validação de migrations e seeds, contratos, qualidade e fluxo frontend. O principal aprendizado de engenharia é tratar fronteiras entre módulos, papéis, dados e equipes como parte do produto. Resultados de negócio ainda não são publicados como evidência.", "The verifiable base consists of backend tests, migration and seed validation, contracts, quality and frontend flows. The main engineering learning is treating boundaries between modules, roles, data and teams as part of the product. Business results are not published as evidence yet."),
+        title: l("Entregas e aprendizados", "Deliveries and learnings"),
+        body: l("As entregas documentadas incluem a organização modular do backend, os fluxos de identidade, Projetos Integradores, extensão e portal, migrations e seeds sintéticos, contratos e validações de qualidade. O aprendizado central é tratar fronteiras entre módulos, papéis, dados e equipes como parte do produto. Próximos passos podem evoluir cobertura e infraestrutura, mas não são apresentados como capacidades já entregues.", "Documented deliveries include the modular backend organization, identity, Integrative Projects, extension and portal flows, migrations and synthetic seeds, contracts and quality validation. The central learning is to treat boundaries between modules, roles, data and teams as part of the product. Next steps may evolve coverage and infrastructure, but are not presented as delivered capabilities."),
         references: ["uni-backend", "uni-db", "uni-quality"],
       },
       {

@@ -7,7 +7,6 @@ import "./career-quest.css";
 
 type SkillId = "logic" | "programming" | "sql" | "automation";
 type AreaId = "entry" | "development" | "automation" | "final";
-type ChallengeId = "sql" | "automation" | "integrator";
 type Props = { locale: "pt" | "en"; onClose: () => void };
 type GameStatus = {
   message: string;
@@ -22,8 +21,6 @@ type GameStatus = {
   progress: number;
   objective: string;
   area: AreaId;
-  challenge: ChallengeId | null;
-  challengeStep: number;
 };
 type AnimState =
   | "idle"
@@ -32,17 +29,11 @@ type AnimState =
   | "fall"
   | "land"
   | "hurt"
-  | "interact"
   | "celebrate";
 
 const VIEW_WIDTH = 640;
 const VIEW_HEIGHT = 360;
 const ALL_SKILLS: SkillId[] = ["logic", "programming", "sql", "automation"];
-const CHALLENGE_OPTIONS = {
-  sql: ["ACTIVE", "ARCHIVED", "PENDING"],
-  automation: ["sensor", "motor", "actuator", "logic"],
-  integrator: ["logic", "code", "sql", "auto"],
-};
 
 class World01Scene extends Phaser.Scene {
   player!: Phaser.Physics.Arcade.Sprite;
@@ -60,18 +51,12 @@ class World01Scene extends Phaser.Scene {
   bug?: Phaser.Physics.Arcade.Image;
   locale: "pt" | "en";
   onStatus: (status: GameStatus) => void;
-  virtual = { left: false, right: false, jump: false, interact: false };
+  virtual = { left: false, right: false, jump: false };
   skills = new Set<SkillId>();
   area: AreaId = "entry";
   checkpointX = 72;
   checkpointY = 273;
   checkpointId = "school-entry";
-  terminalActive = false;
-  databaseMechanismActive = false;
-  automationActive = false;
-  integratorReady = false;
-  challenge: ChallengeId | null = null;
-  challengeStep = 0;
   controlsLocked = false;
   currentAnim: AnimState = "idle";
   coyoteUntil = 0;
@@ -104,51 +89,36 @@ class World01Scene extends Phaser.Scene {
       );
   }
   objective() {
-    if (this.challenge === "sql")
-      return this.t(
-        "Selecione registros ACTIVE para recuperar os dados.",
-        "Select ACTIVE records to recover the data.",
-      );
-    if (this.challenge === "automation")
-      return this.t(
-        `Restaure o ciclo: etapa ${this.challengeStep + 1} de 4.`,
-        `Restore the cycle: step ${this.challengeStep + 1} of 4.`,
-      );
-    if (this.challenge === "integrator")
-      return this.t(
-        `Integre as habilidades: etapa ${this.challengeStep + 1} de 4.`,
-        `Integrate the skills: step ${this.challengeStep + 1} of 4.`,
-      );
     if (this.area === "entry")
       return this.t(
-        "Colete LOGIC e CODE; depois aproxime-se do terminal e pressione E.",
-        "Collect LOGIC and CODE; then approach the terminal and press E.",
+        "Colete LOGIC e CODE e siga até a saída do pátio.",
+        "Collect LOGIC and CODE and follow the path out of the yard.",
       );
     if (this.area === "development")
       return this.t(
         this.skills.has("sql")
-          ? "SQL concluído. Vá até a porta à direita e pressione E."
-          : "Aproxime-se do terminal SQL e pressione E para abrir o desafio.",
+          ? "SQL concluído. A passagem para automação foi ativada."
+          : "Explore o laboratório e alcance o fragmento SQL.",
         this.skills.has("sql")
-          ? "Take the recovered data to the automation door."
-          : "Approach the SQL terminal and press E to open the challenge.",
+          ? "SQL complete. The automation passage is active."
+          : "Explore the lab and reach the SQL fragment.",
       );
     if (this.area === "automation")
       return this.t(
         this.skills.has("automation")
-          ? "AUTO concluído. Vá até a porta à direita e pressione E."
-          : "Aproxime-se do painel AUTO e pressione E para restaurar o ciclo.",
+          ? "AUTO concluído. As plataformas móveis estão ativas."
+          : "Atravesse as máquinas e alcance o fragmento AUTO.",
         this.skills.has("automation")
-          ? "Take the restored system to the final area."
-          : "Restore sensor, motor, actuator and logic.",
+          ? "AUTO complete. The moving platforms are active."
+          : "Cross the machines and reach the AUTO fragment.",
       );
     return this.t(
-      this.integratorReady
+      this.skills.size === ALL_SKILLS.length
         ? "Alcance a saída do World 01."
-        : "Aproxime-se do controlador e pressione E para integrar as quatro habilidades.",
-      this.integratorReady
+        : "Colete as quatro habilidades e alcance a bandeira final.",
+      this.skills.size === ALL_SKILLS.length
         ? "Reach the World 01 exit."
-        : "Combine LOGIC, CODE, SQL and AUTO in the controller.",
+        : "Collect all four skills and reach the final flag.",
     );
   }
   emit(message: string, complete = false) {
@@ -177,8 +147,6 @@ class World01Scene extends Phaser.Scene {
         : Math.round((this.skills.size / ALL_SKILLS.length) * 100),
       objective: this.objective(),
       area: this.area,
-      challenge: this.challenge,
-      challengeStep: this.challengeStep,
     });
   }
   preload() {
@@ -251,7 +219,7 @@ class World01Scene extends Phaser.Scene {
       .setOrigin(0.5, 0.75)
       .setDepth(2);
     this.cursors = this.input.keyboard!.createCursorKeys();
-    this.keys = this.input.keyboard!.addKeys("A,D,W,SPACE,E,ESC") as Record<
+    this.keys = this.input.keyboard!.addKeys("A,D,W,SPACE,ESC") as Record<
       string,
       Phaser.Input.Keyboard.Key
     >;
@@ -301,7 +269,6 @@ class World01Scene extends Phaser.Scene {
     make("lm-fall", [10], 1);
     make("lm-land", [8], 1);
     make("lm-hurt", [10], 1);
-    make("lm-interact", [32, 33, 34, 35], 8, 0);
     make("lm-celebrate", [40, 41, 42, 43], 8, 0);
   }
   addPlatform(x: number, y: number, width: number, texture = "grass-platform") {
@@ -384,7 +351,7 @@ class World01Scene extends Phaser.Scene {
       this.terminal = this.addObject(
         this.add.image(345, 260, "terminal").setDisplaySize(32, 40),
       );
-      this.addHint(345, 231, "E  TERMINAL");
+      this.addHint(345, 231, "TERMINAL / SCENERY");
       this.bug = this.addObject(
         this.physics.add.image(520, 286, "bug").setDisplaySize(18, 15),
       );
@@ -415,14 +382,14 @@ class World01Scene extends Phaser.Scene {
           .setDisplaySize(32, 40)
           .setTint(0x7292ff),
       );
-      this.addHint(190, 231, this.skills.has("sql") ? "SQL OK / GO RIGHT" : "E  SQL / QUERY");
+      this.addHint(190, 231, this.skills.has("sql") ? "SQL ACTIVE / GO RIGHT" : "DATA ACCESS");
       this.door = this.addObject(
         this.add
           .image(600, 270, "exit")
           .setDisplaySize(28, 52)
           .setTint(this.skills.has("sql") ? 0x9dd39b : 0x53627a),
       );
-      this.addHint(558, 231, this.skills.has("sql") ? "E  ENTER AUTO" : "LOCKED");
+      this.addHint(558, 231, this.skills.has("sql") ? "PASSAGE OPEN" : "LOCKED");
       this.checkpoint = this.addObject(
         this.add
           .image(78, 276, "checkpoint")
@@ -439,14 +406,14 @@ class World01Scene extends Phaser.Scene {
           .setDisplaySize(32, 40)
           .setTint(0x7292ff),
       );
-      this.addHint(150, 231, this.skills.has("automation") ? "AUTO OK / GO RIGHT" : "E  CONTROL LOOP");
+      this.addHint(150, 231, this.skills.has("automation") ? "AUTO ACTIVE" : "MACHINE CONTROL");
       this.door = this.addObject(
         this.add
           .image(600, 270, "exit")
           .setDisplaySize(28, 52)
           .setTint(this.skills.has("automation") ? 0x9dd39b : 0x53627a),
       );
-      this.addHint(558, 231, this.skills.has("automation") ? "E  ENTER FINAL" : "LOCKED");
+      this.addHint(558, 231, this.skills.has("automation") ? "PASSAGE OPEN" : "LOCKED");
       this.checkpoint = this.addObject(
         this.add
           .image(78, 276, "checkpoint")
@@ -472,16 +439,16 @@ class World01Scene extends Phaser.Scene {
         this.add
           .image(180, 260, "terminal")
           .setDisplaySize(32, 40)
-          .setTint(this.integratorReady ? 0x9dd39b : 0x7292ff),
+          .setTint(this.skills.size === ALL_SKILLS.length ? 0x9dd39b : 0x7292ff),
       );
-      this.addHint(180, 231, "E  INTEGRATE");
+      this.addHint(180, 231, "CONTROL NODE");
       this.door = this.addObject(
         this.add
           .image(590, 270, "exit")
           .setDisplaySize(28, 52)
-          .setTint(this.integratorReady ? 0x9dd39b : 0x53627a),
+          .setTint(this.skills.size === ALL_SKILLS.length ? 0x9dd39b : 0x53627a),
       );
-      this.addHint(548, 231, this.integratorReady ? "E  EXIT" : "LOCKED");
+      this.addHint(548, 231, this.skills.size === ALL_SKILLS.length ? "EXIT OPEN" : "COLLECT ALL SKILLS");
       this.checkpoint = this.addObject(
         this.add
           .image(78, 276, "checkpoint")
@@ -512,7 +479,7 @@ class World01Scene extends Phaser.Scene {
         ? this.t("laboratório de desenvolvimento", "development lab")
         : this.area === "automation"
           ? this.t("laboratório de automação", "automation lab")
-          : this.t("desafio integrador", "integration challenge");
+          : this.t("percurso final", "final stretch");
   }
   transitionTo(area: AreaId) {
     if (this.controlsLocked || this.area === area) return;
@@ -535,6 +502,7 @@ class World01Scene extends Phaser.Scene {
     if (this.skills.has(id)) return;
     this.skills.add(id);
     item.destroy();
+    if (this.door && ((this.area === "entry" && this.skills.has("logic") && this.skills.has("programming")) || (this.area === "development" && id === "sql") || (this.area === "automation" && id === "automation"))) this.door.clearTint();
     this.save();
     this.emit(
       this.t(
@@ -546,91 +514,6 @@ class World01Scene extends Phaser.Scene {
   activateCheckpoint() {
     this.checkpointX = this.player.x;
     this.checkpointY = 273;
-  }
-  setChallenge(challenge: ChallengeId) {
-    this.challenge = challenge;
-    this.challengeStep = challenge === "sql" ? 0 : this.challengeStep;
-    this.controlsLocked = true;
-    this.setAnimation("interact");
-    this.emit(
-      this.t(
-        "Desafio disponível no painel.",
-        "Challenge available at the panel.",
-      ),
-    );
-  }
-  resolveChallenge(challenge: ChallengeId, answer: string) {
-    if (this.challenge !== challenge) return;
-    if (challenge === "sql") {
-      if (answer !== "ACTIVE") {
-        this.emit(
-          this.t(
-            "Consulta incompleta: procure registros ativos.",
-            "Incomplete query: look for active records.",
-          ),
-        );
-        return;
-      }
-      this.skills.add("sql");
-      this.databaseMechanismActive = true;
-      this.challenge = null;
-      this.controlsLocked = false;
-      this.save();
-      this.emit(
-        this.t(
-          "SQL concluído. Os registros ativos alimentam o mecanismo.",
-          "SQL complete. Active records feed the mechanism.",
-        ),
-      );
-      return;
-    }
-    const expected =
-      challenge === "automation"
-        ? ["sensor", "motor", "actuator", "logic"]
-        : ["logic", "code", "sql", "auto"];
-    if (answer !== expected[this.challengeStep]) {
-      this.challengeStep = 0;
-      this.emit(
-        this.t(
-          "Sequência reiniciada: observe o ciclo e tente novamente.",
-          "Sequence reset: observe the cycle and try again.",
-        ),
-      );
-      return;
-    }
-    this.challengeStep += 1;
-    if (this.challengeStep < expected.length) {
-      this.emit(
-        this.t(
-          "Sinal correto. O próximo componente aguarda.",
-          "Correct signal. The next component is waiting.",
-        ),
-      );
-      return;
-    }
-    this.challenge = null;
-    this.challengeStep = 0;
-    this.controlsLocked = false;
-    if (challenge === "automation") {
-      this.skills.add("automation");
-      this.automationActive = true;
-      this.save();
-      this.emit(
-        this.t(
-          "AUTO concluído. Esteiras e plataformas foram ativadas.",
-          "AUTO complete. Conveyors and platforms are active.",
-        ),
-      );
-    } else {
-      this.integratorReady = true;
-      if (this.door) this.door.clearTint();
-      this.emit(
-        this.t(
-          "Integração concluída. A saída está disponível.",
-          "Integration complete. The exit is available.",
-        ),
-      );
-    }
   }
   respawn(reason: "bug" | "fall") {
     if (
@@ -678,7 +561,7 @@ class World01Scene extends Phaser.Scene {
     });
   }
   togglePause() {
-    if (this.gameOver || this.challenge) return;
+    if (this.gameOver) return;
     this.physics.world.isPaused = !this.physics.world.isPaused;
     this.emit(
       this.physics.world.isPaused
@@ -709,10 +592,7 @@ class World01Scene extends Phaser.Scene {
       Phaser.Input.Keyboard.JustDown(this.keys.W) ||
       Phaser.Input.Keyboard.JustDown(this.keys.SPACE) ||
       this.virtual.jump;
-    const interact =
-      Phaser.Input.Keyboard.JustDown(this.keys.E) || this.virtual.interact;
     this.virtual.jump = false;
-    this.virtual.interact = false;
     if (jumpPressed) this.jumpBufferUntil = this.time.now + 120;
     if (this.keys.ESC && Phaser.Input.Keyboard.JustDown(this.keys.ESC))
       this.togglePause();
@@ -737,51 +617,14 @@ class World01Scene extends Phaser.Scene {
     if (this.player.y > 410) this.respawn("fall");
     if (this.checkpoint && Math.abs(this.player.x - this.checkpoint.x) < 24)
       this.activateCheckpoint();
-    if (
-      interact &&
-      this.terminal &&
-      Phaser.Math.Distance.Between(
-        this.player.x,
-        this.player.y,
-        this.terminal.x,
-        this.terminal.y,
-      ) < 54
-    ) {
-      if (this.area === "entry") {
-        if (this.skills.has("logic") && this.skills.has("programming")) {
-          this.terminalActive = true;
-          this.transitionTo("development");
-        } else
-          this.emit(
-            this.t(
-              "Terminal bloqueado: adquira LOGIC e CODE.",
-              "Terminal locked: acquire LOGIC and CODE.",
-            ),
-          );
-      } else if (this.area === "development") {
-        if (!this.skills.has("sql")) this.setChallenge("sql");
-        else this.emit(this.t("SQL já concluído. Vá até a porta verde à direita e pressione E.", "SQL is complete. Go to the green door on the right and press E."));
-      } else if (this.area === "automation") {
-        if (!this.skills.has("automation")) this.setChallenge("automation");
-        else this.emit(this.t("AUTO já concluído. Vá até a porta verde à direita e pressione E.", "AUTO is complete. Go to the green door on the right and press E."));
-      } else if (!this.integratorReady) this.setChallenge("integrator");
-      else this.emit(this.t("Integração pronta. Vá até a saída verde e pressione E.", "Integration is ready. Go to the green exit and press E."));
-    }
-    if (
-      interact &&
-      this.door &&
-      Phaser.Math.Distance.Between(
-        this.player.x,
-        this.player.y,
-        this.door.x,
-        this.door.y,
-      ) < 54
-    ) {
-      if (this.area === "development" && this.skills.has("sql"))
+    if (this.door && this.player.x > this.door.x - 34) {
+      if (this.area === "entry" && this.skills.has("logic") && this.skills.has("programming")) {
+        this.transitionTo("development");
+      } else if (this.area === "development" && this.skills.has("sql")) {
         this.transitionTo("automation");
-      else if (this.area === "automation" && this.skills.has("automation"))
+      } else if (this.area === "automation" && this.skills.has("automation")) {
         this.transitionTo("final");
-      else if (this.area === "final" && this.integratorReady) {
+      } else if (this.area === "final" && this.skills.size === ALL_SKILLS.length) {
         this.setAnimation("celebrate");
         this.emit(
           this.t(
@@ -792,13 +635,7 @@ class World01Scene extends Phaser.Scene {
         );
         this.scene.pause();
         return;
-      } else
-        this.emit(
-          this.t(
-            "A porta ainda depende de uma competência ativa.",
-            "The door still depends on an active skill.",
-          ),
-        );
+      }
     }
     if (!body.blocked.down)
       this.setAnimation(body.velocity.y < 0 ? "jump" : "fall");
@@ -837,11 +674,9 @@ export default function GameContainer({ locale, onClose }: Props) {
     progress: 0,
     objective:
       locale === "pt"
-        ? "Colete LOGIC e CODE; depois aproxime-se do terminal e pressione E."
-        : "Collect LOGIC and CODE; then approach the terminal and press E.",
+        ? "Colete LOGIC e CODE e siga até a saída do pátio."
+        : "Collect LOGIC and CODE and follow the path out of the yard.",
     area: "entry",
-    challenge: null,
-    challengeStep: 0,
   });
   useEffect(() => {
     if (!host.current) return;
@@ -873,7 +708,7 @@ export default function GameContainer({ locale, onClose }: Props) {
   }, [locale]);
   const currentScene = () =>
     game.current?.scene.getScene("World01Scene") as World01Scene | undefined;
-  const send = (key: "left" | "right" | "jump" | "interact") => {
+  const send = (key: "left" | "right" | "jump") => {
     const scene = currentScene();
     if (scene) scene.virtual[key] = true;
   };
@@ -890,9 +725,6 @@ export default function GameContainer({ locale, onClose }: Props) {
     sql: "▦",
     automation: "⚙",
   };
-  const challengeChoices = status.challenge
-    ? CHALLENGE_OPTIONS[status.challenge]
-    : [];
   return (
     <div className="quest-game-shell">
       <div className="quest-game-top">
@@ -930,13 +762,7 @@ export default function GameContainer({ locale, onClose }: Props) {
         </button>
       </div>
       <div className="quest-hud-row">
-        <div className="quest-hud-objective">
-          <span className="eyebrow">
-            {locale === "pt" ? "OBJETIVO" : "OBJECTIVE"}
-          </span>
-          <strong>{status.objective}</strong>
-          <small role="status">{status.message}</small>
-        </div>
+        <small className="quest-hud-toast" role="status">{status.message}</small>
         <div
           className="quest-hud-skills quest-hud-skill-grid"
           aria-label={
@@ -962,33 +788,6 @@ export default function GameContainer({ locale, onClose }: Props) {
         </div>
       </div>
       <div className="quest-canvas" ref={host} />
-      {status.challenge && (
-        <div className="quest-challenge-panel">
-          <span className="eyebrow">
-            {status.challenge === "sql"
-              ? "SQL / DATA RECOVERY"
-              : status.challenge === "automation"
-                ? "AUTO / CONTROL LOOP"
-                : "INTEGRATION / WORLD 01"}
-          </span>
-          <p>{status.objective}</p>
-          <div className="quest-challenge-options">
-            {challengeChoices.map((choice) => (
-              <button
-                key={choice}
-                type="button"
-                onClick={() =>
-                  currentScene()?.resolveChallenge(status.challenge!, choice)
-                }
-              >
-                {status.challenge === "sql"
-                  ? `status = '${choice}'`
-                  : choice.toUpperCase()}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
       {(status.paused || status.gameOver || status.complete) && (
         <div className="quest-state-overlay">
           <div className="quest-state-card">
@@ -1066,16 +865,9 @@ export default function GameContainer({ locale, onClose }: Props) {
         >
           ↑
         </button>
-        <button
-          type="button"
-          onPointerDown={() => send("interact")}
-          aria-label={locale === "pt" ? "Interagir" : "Interact"}
-        >
-          E
-        </button>
       </div>
       <p className="quest-controls mono">
-        A/D ou setas · Espaço/W para pular · E para interagir · Esc para pausar
+        A/D ou setas · Espaço/W para pular · Esc para pausar
       </p>
     </div>
   );

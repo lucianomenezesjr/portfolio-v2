@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Background,
   Handle,
@@ -33,7 +33,7 @@ function SystemNode({ data }: NodeProps<Node<SystemNodeData>>) {
       <Handle
         type="target"
         position={Position.Left}
-        aria-label="Incoming connection"
+        aria-label={data.locale === "pt" ? "Conexão de entrada" : "Incoming connection"}
       />
       <div className="arch-node-kind">{copy(item.type, data.locale)}</div>
       <strong>{copy(item.label, data.locale)}</strong>
@@ -41,7 +41,7 @@ function SystemNode({ data }: NodeProps<Node<SystemNodeData>>) {
       <Handle
         type="source"
         position={Position.Right}
-        aria-label="Outgoing connection"
+        aria-label={data.locale === "pt" ? "Conexão de saída" : "Outgoing connection"}
       />
     </div>
   );
@@ -82,6 +82,16 @@ function ViewportControls({ locale }: { locale: Locale }) {
       </button>
     </Panel>
   );
+}
+
+function FitOnResize() {
+  const { fitView } = useReactFlow();
+  useEffect(() => {
+    const fit = () => fitView({ padding: 0.72, minZoom: 0.3, maxZoom: 1.05, duration: 160 });
+    window.addEventListener("resize", fit, { passive: true });
+    return () => window.removeEventListener("resize", fit);
+  }, [fitView]);
+  return null;
 }
 
 export default function ArchitectureExplorer({
@@ -139,7 +149,7 @@ export default function ArchitectureExplorer({
       <div className="explorer-head">
         <div>
           <div className="eyebrow">
-            {caseSectionNumber(project, "architecture")} /{" "}
+            {caseSectionNumber(project, project.slug === "unisenai" ? "solution" : "architecture")} /{" "}
             {locale === "pt" ? "ARQUITETURA DO SISTEMA" : "SYSTEM ARCHITECTURE"}
           </div>
           <h2 id={`${project.slug}-architecture-title`}>
@@ -216,9 +226,12 @@ export default function ArchitectureExplorer({
             nodesDraggable={false}
             nodesConnectable={false}
             elementsSelectable
+            selectionOnDrag={false}
+            deleteKeyCode={null}
             proOptions={{ hideAttribution: true }}
           >
             <Background color="var(--line)" gap={24} size={1} />
+            <FitOnResize />
             <ViewportControls locale={locale} />
           </ReactFlow>
         </div>

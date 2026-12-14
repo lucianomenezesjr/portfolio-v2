@@ -3,9 +3,9 @@
 .quest-hud-title{display:grid;gap:3px;min-width:170px}
 .quest-hud-title small{color:#9aa9bd;font:9px ui-monospace,monospace;max-width:250px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .quest-hud-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 10px;border-bottom:1px solid #31445e;background:#122036}
+.quest-hud-toast{min-width:0;flex:1;color:#9aa9bd;font:9px ui-monospace,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .quest-hud-objective{display:grid;gap:3px;min-width:0;flex:1}.quest-hud-objective strong{color:#d8e7ff;font:11px ui-monospace,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.quest-hud-objective small{color:#9aa9bd;font:9px ui-monospace,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .quest-hud-skill-grid{display:grid;grid-template-columns:repeat(4,minmax(58px,1fr));gap:4px;flex:0 0 auto}.quest-hud-skill-grid span{display:flex;align-items:center;gap:4px;min-height:24px;padding:3px 5px;border:1px solid #53627a;font:9px ui-monospace,monospace;color:#7c8ca3}.quest-hud-skill-grid b{font-size:13px;color:#7c8ca3}.quest-hud-skill-grid .is-acquired{border-color:#9dd39b;color:#d8e7ff}.quest-hud-skill-grid .is-acquired b{color:#9dd39b}.quest-hud-skill-grid .is-available{border-color:#7292ff;color:#d8e7ff;border-style:dashed}.quest-hud-skill-grid .is-available b{color:#7292ff}
-.quest-challenge-panel{position:absolute;z-index:8;left:50%;bottom:42px;transform:translateX(-50%);width:min(470px,90%);padding:13px 15px;border:1px solid #7292ff;background:#111e33ee;box-shadow:0 12px 30px #071020aa}.quest-challenge-panel p{margin:6px 0 11px;color:#d8e7ff;font:11px ui-monospace,monospace}.quest-challenge-options{display:flex;gap:6px;flex-wrap:wrap}.quest-challenge-options button{min-height:32px;padding:0 8px;color:#fff;border-color:#7292ff;font:9px ui-monospace,monospace}
 .quest-game-message{min-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .quest-hud-metrics{display:flex;align-items:center;gap:9px;margin-left:auto;color:#d8e7ff;font:10px ui-monospace,monospace}
 .quest-hud-energy{display:flex;gap:3px}
@@ -25,4 +25,4 @@
 .quest-state-card button:disabled{opacity:.45}
 @media(max-width:900px){.quest-game-message{order:5;flex:1 0 100%}.quest-hud-title small{max-width:180px}}
 @media(max-width:650px){.quest-game-top{gap:7px;padding:7px}.quest-hud-title{min-width:0;flex:1}.quest-hud-title small{max-width:150px}.quest-hud-metrics{margin-left:0}.quest-hud-remaining{display:none}.quest-game-top button{min-height:31px;padding:0 7px}.quest-state-overlay{inset:93px 0 40px}.quest-state-card{padding:18px}.quest-state-card h3{font-size:20px}}
-@media(max-width:650px){.quest-hud-row{display:grid;gap:7px}.quest-hud-skill-grid{grid-template-columns:repeat(4,1fr)}.quest-hud-skill-grid span{justify-content:center;font-size:8px}.quest-hud-skill-grid b{display:none}.quest-challenge-panel{bottom:42px}.quest-challenge-options button{flex:1}}
+@media(max-width:650px){.quest-hud-row{display:grid;gap:7px}.quest-hud-skill-grid{grid-template-columns:repeat(4,1fr)}.quest-hud-skill-grid span{justify-content:center;font-size:8px}.quest-hud-skill-grid b{display:none}}

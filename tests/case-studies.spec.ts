@@ -7,6 +7,9 @@ for (const slug of ["ai-fraud-detection", "unisenai", "fieldops"]) {
     await expect(
       page.getByRole("heading", { name: "Arquitetura do sistema" }),
     ).toBeVisible();
+    if (slug === "unisenai") {
+      await page.getByText("Explorar ecossistema e casos de uso").click();
+    }
     await expect(
       page.getByRole("heading", { name: "Casos de uso" }),
     ).toBeVisible();
@@ -92,6 +95,7 @@ for (const slug of ["ai-fraud-detection", "unisenai", "fieldops"]) {
       fullPage: false,
     });
     const cases = page.locator('select[aria-label="Selecionar caso de uso"]');
+    if (slug === "unisenai") await page.getByText("Explorar ecossistema e casos de uso").click();
     if (await cases.count()) await cases.selectOption({ index: 1 });
     await page.locator(".step-list button").nth(1).click();
     await page.screenshot({
