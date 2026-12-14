@@ -16,8 +16,10 @@ test('selected work uses the approved responsive composition',async({page})=>{
   await page.goto('/pt#work');
   const cards=page.locator('.projects-featured .project');
   const main=await cards.nth(0).boundingBox(); const secondary=await cards.nth(1).boundingBox(); const third=await cards.nth(2).boundingBox();
-  expect(main?.x).toBeLessThan(secondary?.x ?? 0);
-  expect(Math.abs((secondary?.y ?? 0)-(third?.y ?? 0))).toBeGreaterThan(20);
+  expect(Math.abs((main?.x ?? 0)-(secondary?.x ?? 0))).toBeLessThan(2);
+  expect((main?.width ?? 0)).toBeGreaterThan((secondary?.width ?? 0));
+  expect((secondary?.y ?? 0)).toBeGreaterThan((main?.y ?? 0));
+  expect(Math.abs((secondary?.y ?? 0)-(third?.y ?? 0))).toBeLessThan(2);
   await page.setViewportSize({width:390,height:844});
   await page.goto('/pt#work');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);

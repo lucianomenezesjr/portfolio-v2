@@ -30,6 +30,16 @@ const labels = {
 };
 const selectedProjectSlugs = ["ai-fraud-detection", "unisenai", "fieldops"];
 
+function homepageTechnologyLabel(label: string) {
+  return label.replace(/\s+SDK\s*\d+(?:\.\d+)*/gi, "").replace(/\s+\d+(?:\.\d+)*/g, "").replace(/\s*\+\s*/g, " · ");
+}
+
+function homepageRole(slug: string, role: string) {
+  if (slug === "ai-fraud-detection") return role.replace("Histórico documenta", "Atuação em").replace("History documents", "Work across");
+  if (slug === "fieldops") return role.replace("O histórico registra contribuições na", "Contribuições na").replace(" em um produto desenvolvido por equipe.", " em produto desenvolvido por equipe.").replace("The history records contributions across", "Contributions across").replace(" within a team-built product.", " within a team-built product.");
+  return role;
+}
+
 function ContactIcon({ type }: { type: "mail" | "github" | "linkedin" | "document" }) {
   const paths = {
     mail: <><rect x="3" y="5" width="18" height="14" rx="1" /><path d="m4 7 8 6 8-6" /></>,
@@ -177,8 +187,8 @@ export default function Portfolio({ locale }: { locale: Locale }) {
                   <ProjectVisual cover={p.cover} label="" code={p.id} />
                   <strong>{p.title[locale]}</strong>
                   <small>{p.summary[locale]}</small>
-                  <span className="project-role"><b>{pt ? "ATUAÇÃO" : "ROLE"}</b>{p.role?.[locale] ?? p.value[locale]}</span>
-                  <span className="project-tech"><b>{pt ? "STACK" : "STACK"}</b>{p.technologies.slice(0, 3).map((technology) => technology.label).join(" · ")}</span>
+                  <span className="project-role"><b>{pt ? "ATUAÇÃO" : "ROLE"}</b>{homepageRole(p.slug, p.role?.[locale] ?? p.value[locale])}</span>
+                  <span className="project-tech"><b>STACK</b>{p.technologies.slice(0, 3).map((technology) => homepageTechnologyLabel(technology.label)).join(" · ")}</span>
                   <span className="project-link">
                     {pt ? "ABRIR ESTUDO" : "OPEN CASE"} ↗
                   </span>
