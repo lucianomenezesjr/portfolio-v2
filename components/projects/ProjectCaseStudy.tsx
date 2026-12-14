@@ -6,6 +6,8 @@ import { copy, validateProject } from "../../lib/projects/types";
 import ArchitectureExplorer from "./ArchitectureExplorer";
 import ProjectNavigation from "./ProjectNavigation";
 import UseCaseExplorer from "./UseCaseExplorer";
+import UniSENAIExplorer from "./UniSENAIExplorer";
+import { caseSectionLabel, caseSectionNumber, getCaseSections } from "../../lib/projects/section-config";
 
 function Cover({ kind, title }: { kind: Project["cover"]; title: string }) {
   const labels = {
@@ -95,6 +97,9 @@ const fraudSectionOrder = [
   "stack",
   "resources",
 ];
+const uniSectionOrder = [
+  "context", "solution", "ecosystem", "architecture", "use-cases", "identity", "data-architecture", "governance", "contribution", "decisions", "validation", "stack", "resources",
+];
 
 export default function ProjectCaseStudy({
   project,
@@ -127,9 +132,11 @@ export default function ProjectCaseStudy({
     validation: pt
       ? "12 / VALIDAÇÃO E RESULTADOS"
       : "12 / VALIDATION & RESULTS",
+    identity: pt ? "07 / IDENTIDADE E ACESSO" : "07 / IDENTITY & ACCESS",
+    "data-architecture": pt ? "08 / ARQUITETURA DE DADOS" : "08 / DATA ARCHITECTURE",
+    governance: pt ? "09 / GOVERNANÇA DO PRODUTO" : "09 / PRODUCT GOVERNANCE",
   };
-  const orderedSections =
-    project.slug === "ai-fraud-detection" ? fraudSectionOrder : sectionOrder;
+  const orderedSections = getCaseSections(project).map((item) => item.id);
   return (
     <div className="case-shell">
       <ProjectNavigation locale={locale} project={project} next={next} />
@@ -192,6 +199,8 @@ export default function ProjectCaseStudy({
                 key={id}
               />
             );
+          if (id === "ecosystem" && project.slug === "unisenai")
+            return <UniSENAIExplorer project={project} locale={locale} key={id} />;
           if (id === "use-cases")
             return (
               <UseCaseExplorer
@@ -209,7 +218,7 @@ export default function ProjectCaseStudy({
                 key={id}
               >
                 <div className="eyebrow">
-                  08 / {pt ? "DECISÕES DE ENGENHARIA" : "ENGINEERING DECISIONS"}
+                  {caseSectionNumber(project, "decisions")} / {pt ? "DECISÕES DE ENGENHARIA" : "ENGINEERING DECISIONS"}
                 </div>
                 <h2>
                   {pt ? "Decisões de engenharia" : "Engineering decisions"}
@@ -252,7 +261,7 @@ export default function ProjectCaseStudy({
                 key={id}
               >
                 <div className="eyebrow">
-                  10 / {pt ? "STACK TECNOLÓGICA" : "TECHNOLOGY STACK"}
+                  {caseSectionNumber(project, "stack")} / {pt ? "STACK TECNOLÓGICA" : "TECHNOLOGY STACK"}
                 </div>
                 <h2>{pt ? "Stack tecnológica" : "Technology stack"}</h2>
                 <div className="stack-list">
@@ -276,13 +285,31 @@ export default function ProjectCaseStudy({
                 key={id}
               >
                 <div className="eyebrow">
-                  11 / {pt ? "ACESSO E PROPRIEDADE" : "ACCESS & OWNERSHIP"}
+                  {caseSectionNumber(project, "resources")} / {project.slug === "ai-fraud-detection"
+                    ? pt
+                      ? "ACESSO E PROPRIEDADE"
+                      : "ACCESS & OWNERSHIP"
+                    : pt
+                      ? "RECURSOS DO PROJETO"
+                      : "PROJECT RESOURCES"}
                 </div>
-                <h2>{pt ? "Acesso e propriedade" : "Access & ownership"}</h2>
+                <h2>
+                  {project.slug === "ai-fraud-detection"
+                    ? pt
+                      ? "Acesso e propriedade"
+                      : "Access & ownership"
+                    : pt
+                      ? "Recursos do projeto"
+                      : "Project resources"}
+                </h2>
                 <p>
-                  {pt
-                    ? "O código e o produto são proprietários da InovaNet e não são publicados como recurso deste portfólio."
-                    : "The code and product are proprietary to InovaNet and are not published as a portfolio resource."}
+                  {project.slug === "ai-fraud-detection"
+                    ? pt
+                      ? "O código e o produto são proprietários da inovanet.tech e não são publicados como recurso deste portfólio."
+                      : "The code and product are proprietary to inovanet.tech and are not published as a portfolio resource."
+                    : pt
+                      ? "Repositórios e referências públicas relacionados a este projeto, quando disponíveis."
+                      : "Public repositories and references related to this project, when available."}
                 </p>
                 <div className="source-grid">
                   {(project.publicResources ?? []).map((resource) => (
@@ -322,7 +349,7 @@ export default function ProjectCaseStudy({
           return (
             <section className="case-section editorial" id={id} key={id}>
               <div className="eyebrow">
-                {sectionLabels[id as keyof typeof sectionLabels]}
+                {caseSectionNumber(project, id)} / {caseSectionLabel(project, id, locale)}
               </div>
               <h2>{copy(item.title, locale)}</h2>
               <p>{copy(item.body, locale)}</p>
@@ -331,7 +358,7 @@ export default function ProjectCaseStudy({
         })}
         <section className="case-section case-next">
           <div className="eyebrow">
-            12 / {pt ? "PRÓXIMO PROJETO" : "NEXT PROJECT"}
+            {String(getCaseSections(project).length + 1).padStart(2, "0")} / {pt ? "PRÓXIMO PROJETO" : "NEXT PROJECT"}
           </div>
           {next ? (
             <Link href={`/${locale}/work/${next.slug}`}>

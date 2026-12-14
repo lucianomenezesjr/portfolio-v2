@@ -67,6 +67,27 @@ export type EngineeringDecision = {
   references: string[];
 };
 
+export type ProductExplorerItem = {
+  id: string;
+  label: Localized;
+  type: Localized;
+  responsibility: Localized;
+  details: Localized;
+  actors?: Localized[];
+  inputs?: Localized[];
+  outputs?: Localized[];
+  dependencies?: Localized[];
+  status: "implemented" | "partial" | "future" | "documented";
+};
+
+export type ProductExplorerView = {
+  id: "ecosystem" | "identity" | "data" | "governance";
+  title: Localized;
+  description: Localized;
+  items: ProductExplorerItem[];
+  connections: { from: string; to: string; label?: Localized }[];
+};
+
 export type Project = {
   slug: string;
   id: string;
@@ -84,6 +105,7 @@ export type Project = {
   >;
   useCases: UseCase[];
   decisions: EngineeringDecision[];
+  productExplorer?: ProductExplorerView[];
   sections: {
     id: string;
     title: Localized;
